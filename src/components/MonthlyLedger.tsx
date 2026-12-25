@@ -1,5 +1,6 @@
 import type { Transaction } from "../features/transactions/types";
 import { summarize, formatMoney } from "../features/transactions/model";
+import { useState } from "react";
 
 interface Props {
   month: string;
@@ -13,13 +14,47 @@ export default function MonthlyLedger({
   onOpenDay,
 }: Props) {
   const [year, monthNumber] = month.split("-").map(Number);
-
+  const [showAll, setShowAll] = useState(false);
   const daysInMonth = new Date(year, monthNumber, 0).getDate();
+
+  const days = Array.from({ length: daysInMonth }, (_, i) => i + 1).filter(
+    (day) => {
+      if (showAll) return true;
+
+      const date = `${month}-${String(day).padStart(2, "0")}`;
+
+      return transactions.some((t) => t.date === date);
+    },
+  );
 
   return (
     <section className="yearly-ledger">
-      {Array.from({ length: daysInMonth }, (_, i) => {
-        const day = i + 1;
+      <div className="ledger-list-controls">
+        <span className="muted">{days.length}일 표시</span>
+
+        <div className="filter-group">
+          <button
+            className={!showAll ? "active" : ""}
+            aria-pressed={!showAll}
+            onClick={() => setShowAll(false)}
+          >
+            거래 있는 날
+          </button>
+
+          <button
+            className={showAll ? "active" : ""}
+            aria-pressed={showAll}
+            onClick={() => setShowAll(true)}
+          >
+            모든 날
+          </button>
+        </div>
+      </div>
+
+      {days.length === 0 && (
+        <div className="empty">아직 이번 달 거래 내역이 없습니다.</div>
+      )}
+      {days.map((day) => {
         const date = `${month}-${String(day).padStart(2, "0")}`;
         const items = transactions.filter((t) => t.date === date);
         const totals = summarize(items);
