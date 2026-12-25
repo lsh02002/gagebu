@@ -1,0 +1,93 @@
+import type { LedgerView } from "./Sidebar";
+
+interface Props {
+  view: LedgerView;
+  periodTitle: string;
+  native: boolean;
+  locked: boolean;
+  canAdd: boolean;
+  onAdd: () => void;
+  onMove: (delta: -1 | 1) => void;
+  onCurrent: () => void;
+}
+
+const titles = {
+  daily: "일일 가계부",
+  monthly: "월별 가계부",
+  yearly: "연별 가계부",
+};
+
+const currentLabels = {
+  daily: "오늘",
+  monthly: "이번 달",
+  yearly: "올해",
+};
+
+export default function LedgerHeader({
+  view,
+  periodTitle,
+  native,
+  locked,
+  canAdd,
+  onAdd,
+  onMove,
+  onCurrent,
+}: Props) {
+  return (
+    <>
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">{titles[view]}</p>
+          <h1>{periodTitle}</h1>
+        </div>
+
+        <button
+          className="primary add-button"
+          disabled={!canAdd || locked}
+          onClick={onAdd}
+        >
+          ＋ 거래 추가
+        </button>
+      </header>
+
+      {!native && (
+        <div className="preview-banner">
+          UI 미리보기 모드입니다. 입력한 내역은 새로고침하면 사라집니다. 실제
+          SQLite 저장은 Tauri 앱에서 실행하세요.
+        </div>
+      )}
+
+      <div className="month-controls">
+        <div className="button-group">
+          <button
+            className="icon-button"
+            aria-label="이전 기간"
+            disabled={locked}
+            onClick={() => onMove(-1)}
+          >
+            ‹
+          </button>
+
+          <span className="month-label">{periodTitle}</span>
+
+          <button
+            className="icon-button"
+            aria-label="다음 기간"
+            disabled={locked}
+            onClick={() => onMove(1)}
+          >
+            ›
+          </button>
+        </div>
+
+        <button
+          className="secondary today-button"
+          disabled={locked}
+          onClick={onCurrent}
+        >
+          {currentLabels[view]}
+        </button>
+      </div>
+    </>
+  );
+}
