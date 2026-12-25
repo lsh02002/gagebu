@@ -16,11 +16,9 @@ export default function YearlyLedger({
     <section className="yearly-ledger">
       {Array.from({ length: 12 }, (_, i) => {
         const month = `${year}-${String(i + 1).padStart(2, "0")}`;
-
         const items = transactions.filter((t) =>
           t.date.startsWith(month + "-"),
         );
-
         const totals = summarize(items);
 
         return (

@@ -21,11 +21,8 @@ export default function MonthlyLedger({
       {Array.from({ length: daysInMonth }, (_, i) => {
         const day = i + 1;
         const date = `${month}-${String(day).padStart(2, "0")}`;
-
         const items = transactions.filter((t) => t.date === date);
-
         const totals = summarize(items);
-
         const weekday = new Date(year, monthNumber - 1, day).toLocaleDateString(
           "ko-KR",
           {
