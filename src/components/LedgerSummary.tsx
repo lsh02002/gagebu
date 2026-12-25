@@ -1,5 +1,5 @@
 import { formatMoney } from "../features/transactions/model";
-import type { LedgerView } from "./Sidebar";
+import type { LedgerView } from "../features/transactions/types";
 
 interface Props {
   totals: {

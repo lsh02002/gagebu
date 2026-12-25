@@ -1,4 +1,4 @@
-import type { LedgerView } from "./Sidebar";
+import type { LedgerView } from "../features/transactions/types";
 
 interface Props {
   view: LedgerView;

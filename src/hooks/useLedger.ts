@@ -21,7 +21,7 @@ import {
   saveTransaction,
 } from "../lib/ledger";
 
-import type { LedgerView } from "../components/Sidebar";
+import type { LedgerView } from "../features/transactions/types";
 
 type Filter = "ALL" | TransactionKind;
 

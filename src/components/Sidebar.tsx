@@ -1,4 +1,4 @@
-export type LedgerView = "daily" | "monthly" | "yearly";
+import type { LedgerView } from "../features/transactions/types";
 
 interface Props {
   view: LedgerView;
