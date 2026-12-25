@@ -9,6 +9,8 @@ import LedgerHeader from "./components/LedgerHeader";
 import { useLedger } from "./hooks/useLedger";
 import { native } from "./lib/ledger";
 import LedgerFeedback from "./components/LedgerFeedback";
+import CalendarLedger from "./components/CalendarLedger";
+import StatisticsLedger from "./components/StatisticsLedger";
 
 export default function App() {
   const ledger = useLedger();
@@ -68,7 +70,7 @@ export default function App() {
                 onOpenDay={ledger.openDay}
               />
             ) : null
-          ) : (
+          ) : ledger.view === "daily" ? (
             <DailyLedger
               transactions={ledger.transactions}
               loading={ledger.loading}
@@ -83,7 +85,26 @@ export default function App() {
               onEdit={ledger.edit}
               onDelete={ledger.remove}
             />
-          )}
+          ) : ledger.view === "calendar" ? (
+            ledger.loading ? (
+              <div className="empty">불러오는 중...</div>
+            ) : ledger.data ? (
+              <CalendarLedger
+                month={ledger.month}
+                transactions={ledger.transactions}
+                onOpenDay={ledger.openDay}
+              />
+            ) : null
+          ) : ledger.view === "statistics" ? (
+            ledger.loading ? (
+              <div className="empty">불러오는 중...</div>
+            ) : ledger.data ? (
+              <StatisticsLedger
+                year={ledger.year}
+                transactions={ledger.transactions}
+              />
+            ) : null
+          ) : null}
 
           {ledger.editor && ledger.data && (
             <TransactionForm

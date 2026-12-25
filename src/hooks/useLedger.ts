@@ -57,7 +57,7 @@ export function useLedger() {
   const month = selectedDate.slice(0, 7);
   const year = selectedDate.slice(0, 4);
 
-  const periodKey = view === "yearly" ? year : month;
+  const periodKey = view === "yearly" || view === "statistics" ? year : month;
 
   const currentResult =
     result && result.periodKey === periodKey && result.version === version
@@ -161,14 +161,16 @@ export function useLedger() {
         break;
       }
 
-      case "monthly": {
+      case "monthly":
+      case "calendar": {
         const nextMonth = shiftMonth(month, delta);
 
         navigate(`${nextMonth}-01`);
         break;
       }
 
-      case "yearly": {
+      case "yearly":
+      case "statistics": {
         const nextYear = Number(year) + delta;
 
         if (nextYear < 1900 || nextYear > 9999) return;
@@ -263,7 +265,7 @@ export function useLedger() {
 
   // 화면 제목
   const periodTitle =
-    view === "yearly"
+    view === "yearly" || view === "statistics"
       ? `${year}년`
       : view === "daily"
         ? `${monthTitle(month)} ${Number(selectedDate.slice(8))}일`

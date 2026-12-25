@@ -15,12 +15,16 @@ const titles = {
   daily: "일일 가계부",
   monthly: "월별 가계부",
   yearly: "연별 가계부",
+  calendar: "달력 가계부",
+  statistics: "통계"
 };
 
 const currentLabels = {
   daily: "오늘",
   monthly: "이번 달",
   yearly: "올해",
+  calendar: "이번 달",
+  statistics: "올해",
 };
 
 export default function LedgerHeader({

@@ -1,6 +1,11 @@
 export type TransactionKind = "INCOME" | "EXPENSE";
 
-export type LedgerView = "daily" | "monthly" | "yearly";
+export type LedgerView =
+  | "daily"
+  | "monthly"
+  | "yearly"
+  | "calendar"
+  | "statistics";
 export interface Category {
   id: number;
   name: string;

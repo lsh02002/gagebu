@@ -16,6 +16,8 @@ const menus: {
   { view: "daily", icon: "☷", label: "일일 가계부" },
   { view: "monthly", icon: "▦", label: "월별 가계부" },
   { view: "yearly", icon: "▥", label: "연별 가계부" },
+  { view: "calendar", icon: "▦", label: "달력 가계부" },
+  { view: "statistics", icon: "▧", label: "통계" },
 ];
 
 export default function Sidebar({ view, locked, native, onChangeView }: Props) {

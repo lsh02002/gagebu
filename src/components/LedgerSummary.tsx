@@ -37,6 +37,8 @@ export default function LedgerSummary({ totals, hasData, view }: Props) {
     daily: "일일",
     monthly: "월별",
     yearly: "연별",
+    calendar: "달력",
+    statistics: "통계"
   };
 
   return (
