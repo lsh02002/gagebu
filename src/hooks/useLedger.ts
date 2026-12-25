@@ -45,7 +45,7 @@ export function useLedger() {
 
   // 데이터 조회 상태
   const [version, setVersion] = useState(0);
-  const [result, setResult] = useState<LoadResult | null>(null);
+  const [results, setResults] = useState<Record<string, LoadResult>>({});
   const [actionError, setActionError] = useState("");
 
   // 거래 관리 상태
@@ -62,11 +62,8 @@ export function useLedger() {
   const year = selectedDate.slice(0, 4);
 
   const periodKey = view === "yearly" || view === "statistics" ? year : month;
-
-  const currentResult =
-    result && result.periodKey === periodKey && result.version === version
-      ? result
-      : null;
+  const result = results[periodKey];
+  const currentResult = result && result.version === version ? result : null;
 
   const data = currentResult?.data ?? null;
   const loading = currentResult === null;
@@ -76,39 +73,45 @@ export function useLedger() {
 
   // 거래 내역 조회
   useEffect(() => {
+    // 이미 조회한 데이터가 있다면 재사용
+    if (currentResult) return;
+
     let cancelled = false;
-
-    setResult(null);
-
     const request =
       periodKey.length === 4 ? getYear(periodKey) : getMonth(periodKey);
 
     request
       .then((response) => {
-        if (!cancelled) {
-          setResult({
+        if (cancelled) return;
+
+        setResults((prev) => ({
+          ...prev,
+          [periodKey]: {
             periodKey,
             version,
             data: response,
             error: "",
-          });
-        }
+          },
+        }));
       })
       .catch((e) => {
-        if (!cancelled) {
-          setResult({
+        if (cancelled) return;
+
+        setResults((prev) => ({
+          ...prev,
+          [periodKey]: {
             periodKey,
             version,
             data: null,
             error: errorText(e),
-          });
-        }
+          },
+        }));
       });
 
     return () => {
       cancelled = true;
     };
-  }, [periodKey, version]);
+  }, [periodKey, version, currentResult]);
 
   // 현재 화면의 거래 내역
   const transactions = useMemo(() => {
