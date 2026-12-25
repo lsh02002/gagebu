@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import type { Transaction } from "../features/transactions/types";
 import { formatMoney, summarize } from "../features/transactions/model";
 
@@ -6,18 +7,20 @@ interface Props {
   transactions: Transaction[];
 }
 
-export default function StatisticsLedger({ year, transactions }: Props) {
+function StatisticsLedger({ year, transactions }: Props) {
   // 월별 수입 및 지출 집계
-  const monthlyStats = Array.from({ length: 12 }, (_, i) => {
-    const month = `${year}-${String(i + 1).padStart(2, "0")}`;
+  const monthlyStats = useMemo(() => {
+    return Array.from({ length: 12 }, (_, i) => {
+      const month = `${year}-${String(i + 1).padStart(2, "0")}`;
 
-    const items = transactions.filter((t) => t.date.startsWith(month + "-"));
+      const items = transactions.filter((t) => t.date.startsWith(month + "-"));
 
-    return {
-      month: i + 1,
-      ...summarize(items),
-    };
-  });
+      return {
+        month: i + 1,
+        ...summarize(items),
+      };
+    });
+  }, [year, transactions]);
 
   const maxAmount = Math.max(
     1,
@@ -36,12 +39,24 @@ export default function StatisticsLedger({ year, transactions }: Props) {
       );
     });
 
-  const categoryStats = Array.from(categoryMap.entries())
-    .map(([name, amount]) => ({
-      name,
-      amount,
-    }))
-    .sort((a, b) => b.amount - a.amount);
+  const categoryStats = useMemo(() => {
+    const map = new Map<string, number>();
+
+    for (const transaction of transactions) {
+      if (transaction.kind !== "EXPENSE") continue;
+
+      const name = transaction.categoryName;
+
+      map.set(name, (map.get(name) ?? 0) + transaction.amount);
+    }
+
+    return Array.from(map.entries())
+      .map(([name, amount]) => ({
+        name,
+        amount,
+      }))
+      .sort((a, b) => b.amount - a.amount);
+  }, [transactions]);
 
   const totalExpense = summarize(transactions).expense;
 
@@ -189,3 +204,5 @@ export default function StatisticsLedger({ year, transactions }: Props) {
     </div>
   );
 }
+
+export default memo(StatisticsLedger);

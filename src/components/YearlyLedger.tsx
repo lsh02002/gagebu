@@ -1,6 +1,6 @@
 import type { Transaction } from "../features/transactions/types";
 import { summarize, formatMoney } from "../features/transactions/model";
-import { useState } from "react";
+import { memo, useMemo, useState } from "react";
 
 interface Props {
   year: string;
@@ -8,12 +8,24 @@ interface Props {
   onOpenMonth: (month: string) => void;
 }
 
-export default function YearlyLedger({
-  year,
-  transactions,
-  onOpenMonth,
-}: Props) {
+function YearlyLedger({ year, transactions, onOpenMonth }: Props) {
   const [showAll, setShowAll] = useState(false);
+
+  const groupedTransactions = useMemo(() => {
+    const map = new Map<string, Transaction[]>();
+
+    for (const transaction of transactions) {
+      const month = transaction.date.slice(0, 7);
+
+      const items = map.get(month) ?? [];
+
+      items.push(transaction);
+
+      map.set(month, items);
+    }
+
+    return map;
+  }, [transactions]);
 
   const months = Array.from({ length: 12 }, (_, i) => i + 1).filter(
     (monthNumber) => {
@@ -54,9 +66,7 @@ export default function YearlyLedger({
       )}
       {months.map((monthNumber) => {
         const month = `${year}-${String(monthNumber).padStart(2, "0")}`;
-        const items = transactions.filter((t) =>
-          t.date.startsWith(month + "-"),
-        );
+        const items = groupedTransactions.get(month) ?? [];
         const totals = summarize(items);
 
         return (
@@ -105,3 +115,4 @@ export default function YearlyLedger({
     </section>
   );
 }
+export default memo(YearlyLedger);

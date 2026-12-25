@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 interface Props {
   notice: string;
   error: string;
@@ -5,12 +7,7 @@ interface Props {
   onRetry: () => void;
 }
 
-export default function LedgerFeedback({
-  notice,
-  error,
-  hasData,
-  onRetry,
-}: Props) {
+function LedgerFeedback({ notice, error, hasData, onRetry }: Props) {
   return (
     <>
       {notice && (
@@ -33,3 +30,5 @@ export default function LedgerFeedback({
     </>
   );
 }
+
+export default memo(LedgerFeedback);

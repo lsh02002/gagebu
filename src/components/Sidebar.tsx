@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { LedgerView } from "../features/transactions/types";
 
 interface Props {
@@ -20,7 +20,7 @@ const menus: {
   { view: "statistics", icon: "▧", label: "통계" },
 ];
 
-export default function Sidebar({ view, locked, native, onChangeView }: Props) {
+function Sidebar({ view, locked, native, onChangeView }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const drawerRef = useRef<HTMLDialogElement>(null);
 
@@ -151,3 +151,4 @@ export default function Sidebar({ view, locked, native, onChangeView }: Props) {
     </>
   );
 }
+export default memo(Sidebar);

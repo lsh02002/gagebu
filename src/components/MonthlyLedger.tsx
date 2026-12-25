@@ -1,6 +1,6 @@
 import type { Transaction } from "../features/transactions/types";
 import { summarize, formatMoney } from "../features/transactions/model";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 interface Props {
   month: string;
@@ -8,11 +8,7 @@ interface Props {
   onOpenDay: (date: string) => void;
 }
 
-export default function MonthlyLedger({
-  month,
-  transactions,
-  onOpenDay,
-}: Props) {
+function MonthlyLedger({ month, transactions, onOpenDay }: Props) {
   const [year, monthNumber] = month.split("-").map(Number);
   const [showAll, setShowAll] = useState(false);
   const daysInMonth = new Date(year, monthNumber, 0).getDate();
@@ -113,3 +109,4 @@ export default function MonthlyLedger({
     </section>
   );
 }
+export default memo(MonthlyLedger);

@@ -4,7 +4,7 @@ import {
   summarize,
   formatMoney,
 } from "../features/transactions/model";
-import { useState } from "react";
+import { memo, useState, useMemo } from "react";
 import CalendarDayModal from "./CalendarDayModal";
 
 interface Props {
@@ -15,17 +15,29 @@ interface Props {
 
 const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
 
-export default function CalendarLedger({
-  month,
-  transactions,
-  onOpenDay,
-}: Props) {
+function CalendarLedger({ month, transactions, onOpenDay }: Props) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [year, monthNumber] = month.split("-").map(Number);
   const firstDay = new Date(year, monthNumber - 1, 1).getDay();
   const daysInMonth = new Date(year, monthNumber, 0).getDate();
   const cellCount = Math.ceil((firstDay + daysInMonth) / 7) * 7;
   const today = localDate();
+
+  const groupedTransactions = useMemo(() => {
+    const map = new Map<string, Transaction[]>();
+
+    for (const transaction of transactions) {
+      const date = transaction.date;
+
+      const items = map.get(date) ?? [];
+
+      items.push(transaction);
+
+      map.set(date, items);
+    }
+
+    return map;
+  }, [transactions]);
 
   return (
     <section className="calendar-panel">
@@ -55,7 +67,7 @@ export default function CalendarLedger({
           }
 
           const date = `${month}-${String(day).padStart(2, "0")}`;
-          const items = transactions.filter((t) => t.date === date);
+          const items = groupedTransactions.get(date) ?? [];
           const totals = summarize(items);
           const isToday = date === today;
 
@@ -109,3 +121,4 @@ export default function CalendarLedger({
     </section>
   );
 }
+export default memo(CalendarLedger);

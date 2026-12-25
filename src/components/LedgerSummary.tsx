@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { formatMoney } from "../features/transactions/model";
 import type { LedgerView } from "../features/transactions/types";
 
@@ -11,7 +12,7 @@ interface Props {
   view: LedgerView;
 }
 
-export default function LedgerSummary({ totals, hasData, view }: Props) {
+function LedgerSummary({ totals, hasData, view }: Props) {
   const cards = [
     {
       label: "수입",
@@ -38,7 +39,7 @@ export default function LedgerSummary({ totals, hasData, view }: Props) {
     monthly: "월별",
     yearly: "연별",
     calendar: "달력",
-    statistics: "통계"
+    statistics: "통계",
   };
 
   return (
@@ -67,3 +68,4 @@ export default function LedgerSummary({ totals, hasData, view }: Props) {
     </section>
   );
 }
+export default memo(LedgerSummary);

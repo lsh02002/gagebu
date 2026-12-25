@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   localDate,
@@ -123,33 +123,47 @@ export function useLedger() {
   const totals = useMemo(() => summarize(transactions), [transactions]);
 
   // 날짜와 화면 이동
-  function navigate(nextDate: string, nextView: LedgerView = view) {
-    if (
-      locked ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(nextDate) ||
-      nextDate < "1900-01-01" ||
-      nextDate > "9999-12-31"
-    ) {
-      return;
-    }
+  const navigate = useCallback(
+    (nextDate: string, nextView: LedgerView = view) => {
+      if (
+        locked ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(nextDate) ||
+        nextDate < "1900-01-01" ||
+        nextDate > "9999-12-31"
+      ) {
+        return;
+      }
 
-    if (nextView !== view) {
-      setFilter("ALL");
-    }
+      if (nextView !== view) {
+        setFilter("ALL");
+      }
 
-    setSelectedDate(nextDate);
-    setView(nextView);
-    setConfirmId(null);
-    setNotice("");
-    setActionError("");
-  }
+      setSelectedDate(nextDate);
+      setView(nextView);
+      setConfirmId(null);
+      setNotice("");
+      setActionError("");
+    },
+    [
+      locked,
+      view,
+      setSelectedDate,
+      setView,
+      setConfirmId,
+      setNotice,
+      setActionError,
+    ],
+  );
 
   // 사이드바 화면 전환
-  function changeView(next: LedgerView) {
-    if (next === view) return;
+  const changeView = useCallback(
+    (next: LedgerView) => {
+      if (next === view) return;
 
-    navigate(selectedDate, next);
-  }
+      navigate(selectedDate, next);
+    },
+    [navigate, selectedDate, view],
+  );
 
   // 이전 / 다음 기간 이동
   function movePeriod(delta: -1 | 1) {
@@ -191,40 +205,49 @@ export function useLedger() {
   }
 
   // 연별 -> 월별 이동
-  function openMonth(nextMonth: string) {
-    const today = localDate();
+  const openMonth = useCallback(
+    (nextMonth: string) => {
+      const today = localDate();
 
-    navigate(
-      today.startsWith(nextMonth + "-") ? today : `${nextMonth}-01`,
-      "monthly",
-    );
-  }
+      navigate(
+        today.startsWith(nextMonth + "-") ? today : `${nextMonth}-01`,
+        "monthly",
+      );
+    },
+    [navigate],
+  );
 
   // 월별 -> 일일 이동
-  function openDay(date: string) {
-    navigate(date, "daily");
-  }
+  const openDay = useCallback(
+    (date: string) => {
+      navigate(date, "daily");
+    },
+    [navigate],
+  );
 
   // 거래 추가 모달
-  function add() {
+  const add = useCallback(() => {
     if (locked || loading || !data) return;
 
     setConfirmId(null);
     setEditor("new");
-  }
+  }, [locked, loading, data]);
 
   // 거래 수정 모달
-  function edit(transaction: Transaction) {
-    if (locked || loading || !data) return;
+  const edit = useCallback(
+    (transaction: Transaction) => {
+      if (locked || loading || !data) return;
 
-    setConfirmId(null);
-    setEditor(transaction);
-  }
+      setConfirmId(null);
+      setEditor(transaction);
+    },
+    [locked, loading, data],
+  );
 
   // 거래 모달 닫기
-  function closeEditor() {
+  const closeEditor = useCallback(() => {
     setEditor(null);
-  }
+  }, []);
 
   // 거래 등록 및 수정
   async function save(input: TransactionInput, id?: number) {
@@ -262,10 +285,10 @@ export function useLedger() {
   }
 
   // 조회 재시도
-  function retry() {
+  const retry = useCallback(() => {
     setActionError("");
     setVersion((v) => v + 1);
-  }
+  }, []);
 
   // 화면 제목
   const periodTitle =
