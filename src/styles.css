@@ -1305,3 +1305,10 @@ body:has(.sidebar-drawer[open]) {
   flex-shrink: 0;
   border-radius: 50%;
 }
+
+.backup-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}

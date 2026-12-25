@@ -43,7 +43,7 @@ fn valid_date(date: &str) -> bool {
             .unwrap_or(false)
 }
 
-fn validate(conn: &Connection, input: &TransactionInput) -> DbResult<()> {
+pub(crate) fn validate(conn: &Connection, input: &TransactionInput) -> DbResult<()> {
     if input.kind != "INCOME" && input.kind != "EXPENSE" {
         return Err("수입 또는 지출만 입력할 수 있습니다.".into());
     }

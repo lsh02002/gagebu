@@ -11,6 +11,7 @@ import { native } from "./lib/ledger";
 import LedgerFeedback from "./components/LedgerFeedback";
 import CalendarLedger from "./components/CalendarLedger";
 import StatisticsLedger from "./components/StatisticsLedger";
+import BackupControls from "./components/BackupControls";
 
 export default function App() {
   const ledger = useLedger();
@@ -35,6 +36,14 @@ export default function App() {
           onMove={ledger.movePeriod}
           onCurrent={ledger.goToCurrentPeriod}
         />
+
+        {native && (
+          <BackupControls
+            locked={ledger.locked}
+            onBackup={ledger.backup}
+            onRestore={ledger.restore}
+          />
+        )}
 
         <LedgerSummary
           totals={ledger.totals}

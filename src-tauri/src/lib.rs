@@ -1,4 +1,5 @@
 mod commands;
+mod backup;
 mod db;
 mod models;
 
@@ -7,6 +8,7 @@ use tauri::Manager;
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_local_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -19,7 +21,9 @@ pub fn run() {
             commands::get_month,
             commands::create_transaction,
             commands::update_transaction,
-            commands::delete_transaction
+            commands::delete_transaction,
+            backup::backup_sql,
+            backup::restore_sql
         ])
         .run(tauri::generate_context!())
         .expect("가계부 앱을 실행하지 못했습니다.");

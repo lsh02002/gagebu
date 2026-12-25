@@ -23,6 +23,8 @@ import {
 
 import type { LedgerView } from "../features/transactions/types";
 
+import { backupSql, restoreSql } from "../lib/ledger";
+
 type Filter = "ALL" | TransactionKind;
 
 interface LoadResult {
@@ -53,6 +55,8 @@ export function useLedger() {
   const [deleting, setDeleting] = useState(false);
   const [notice, setNotice] = useState("");
 
+  const [backupBusy, setBackupBusy] = useState(false);
+
   // 파생 상태
   const month = selectedDate.slice(0, 7);
   const year = selectedDate.slice(0, 4);
@@ -68,7 +72,7 @@ export function useLedger() {
   const loading = currentResult === null;
   const error = actionError || currentResult?.error || "";
 
-  const locked = editor !== null || deleting;
+  const locked = editor !== null || deleting || backupBusy;
 
   // 거래 내역 조회
   useEffect(() => {
@@ -279,6 +283,52 @@ export function useLedger() {
         ? localDate()
         : `${month}-01`;
 
+  async function backup() {
+    if (locked) return;
+
+    setBackupBusy(true);
+    setActionError("");
+    setNotice("");
+
+    try {
+      const path = await backupSql();
+
+      if (path) {
+        setNotice(`백업 완료: ${path}`);
+      }
+    } catch (e) {
+      setActionError(errorText(e));
+    } finally {
+      setBackupBusy(false);
+    }
+  }
+
+  async function restore() {
+    if (locked) return;
+
+    setBackupBusy(true);
+    setActionError("");
+    setNotice("");
+
+    try {
+      const safetyPath = await restoreSql();
+
+      if (safetyPath) {
+        setNotice(`복원 완료. 기존 데이터 백업: ${safetyPath}`);
+
+        setConfirmId(null);
+        setFilter("ALL");
+
+        // 가계부 데이터 다시 조회
+        setVersion((v) => v + 1);
+      }
+    } catch (e) {
+      setActionError(errorText(e));
+    } finally {
+      setBackupBusy(false);
+    }
+  }
+
   return {
     // 상태
     view,
@@ -298,6 +348,7 @@ export function useLedger() {
     totals,
     periodTitle,
     initialDate,
+    backupBusy,
 
     // 상태 변경 및 거래 관리 함수
     setFilter,
@@ -313,5 +364,7 @@ export function useLedger() {
     save,
     remove,
     retry,
+    backup,
+    restore,
   };
 }

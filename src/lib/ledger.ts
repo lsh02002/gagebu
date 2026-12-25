@@ -77,3 +77,19 @@ export async function getYear(year: string): Promise<MonthData> {
     transactions: months.flatMap((data) => data.transactions),
   };
 }
+
+export async function backupSql(): Promise<string | null> {
+  if (!native) {
+    throw new Error("Tauri 앱에서만 백업할 수 있습니다.");
+  }
+
+  return invoke<string | null>("backup_sql");
+}
+
+export async function restoreSql(): Promise<string | null> {
+  if (!native) {
+    throw new Error("Tauri 앱에서만 복원할 수 있습니다.");
+  }
+
+  return invoke<string | null>("restore_sql");
+}
