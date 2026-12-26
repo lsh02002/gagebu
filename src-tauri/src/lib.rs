@@ -26,6 +26,9 @@ pub fn run() {
             commands::rename_category,
             commands::delete_category,
             commands::search_transactions,
+            commands::get_fixed_expenses,
+            commands::save_fixed_expense,
+            commands::apply_fixed_expense,
             backup::backup_sql,
             backup::restore_sql
         ])

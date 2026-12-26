@@ -75,3 +75,37 @@ pub fn search_transactions(
 
     db::search_transactions(&conn, &query)
 }
+
+use crate::models::{FixedExpense, FixedExpenseInput};
+
+#[tauri::command]
+pub fn get_fixed_expenses(
+    state: tauri::State<'_, Database>,
+    month: String,
+) -> Result<Vec<FixedExpense>, String> {
+    let conn = connection(state.inner())?;
+
+    db::get_fixed_expenses(&conn, &month)
+}
+
+#[tauri::command]
+pub fn save_fixed_expense(
+    state: tauri::State<'_, Database>,
+    id: Option<i64>,
+    input: FixedExpenseInput,
+) -> Result<(), String> {
+    let conn = connection(state.inner())?;
+
+    db::save_fixed_expense(&conn, id, &input)
+}
+
+#[tauri::command]
+pub fn apply_fixed_expense(
+    state: tauri::State<'_, Database>,
+    id: i64,
+    month: String,
+) -> Result<i64, String> {
+    let mut conn = connection(state.inner())?;
+
+    db::apply_fixed_expense(&mut conn, id, &month)
+}

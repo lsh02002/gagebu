@@ -14,6 +14,7 @@ import StatisticsLedger from "./components/StatisticsLedger";
 import BackupControls from "./components/BackupControls";
 import CategoryManager from "./components/CategoryManager";
 import TransactionSearch from "./components/TransactionSearch";
+import FixedExpenseManager from "./components/FixedExpenseManager";
 
 export default function App() {
   const ledger = useLedger();
@@ -28,7 +29,7 @@ export default function App() {
       />
 
       <main className="main">
-        {ledger.view !== "search" && (
+        {ledger.view !== "search" && ledger.view !== "fixed" && (
           <LedgerHeader
             view={ledger.view}
             periodTitle={ledger.periodTitle}
@@ -49,13 +50,15 @@ export default function App() {
           />
         )}
 
-        {ledger.view !== "categories" && ledger.view !== "search" && (
-          <LedgerSummary
-            totals={ledger.totals}
-            hasData={ledger.data !== null}
-            view={ledger.view}
-          />
-        )}
+        {ledger.view !== "categories" &&
+          ledger.view !== "search" &&
+          ledger.view !== "fixed" && (
+            <LedgerSummary
+              totals={ledger.totals}
+              hasData={ledger.data !== null}
+              view={ledger.view}
+            />
+          )}
 
         <LedgerFeedback
           notice={ledger.notice}
@@ -143,6 +146,19 @@ export default function App() {
             ) : (
               <div className="empty">
                 거래 검색은 Tauri 앱에서 사용할 수 있습니다.
+              </div>
+            )
+          ) : ledger.view === "fixed" ? (
+            native ? (
+              <FixedExpenseManager
+                categories={ledger.data?.categories ?? []}
+                version={ledger.version}
+                locked={ledger.locked}
+                onChanged={ledger.refreshLedger}
+              />
+            ) : (
+              <div className="empty">
+                고정 지출 관리는 Tauri 앱에서 이용해 주세요.
               </div>
             )
           ) : null}

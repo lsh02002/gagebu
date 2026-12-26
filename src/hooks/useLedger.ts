@@ -407,6 +407,10 @@ export function useLedger() {
     setEditor(transaction);
   }
 
+  const refreshLedger = useCallback(() => {
+    setVersion((v) => v + 1);
+  }, []);
+
   return {
     // 상태
     view,
@@ -429,6 +433,7 @@ export function useLedger() {
     backupBusy,
     categoryBusy,
     searchVersion: version,
+    version,
 
     // 상태 변경 및 거래 관리 함수
     setFilter,
@@ -451,5 +456,6 @@ export function useLedger() {
     removeCategory,
     editSearchTransaction,
     removeSearchTransaction: remove,
+    refreshLedger,
   };
 }

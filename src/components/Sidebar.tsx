@@ -20,6 +20,7 @@ const menus: {
   { view: "statistics", icon: "▧", label: "통계" },
   { view: "categories", icon: "☷", label: "카테고리 관리" },
   { view: "search", icon: "🔍", label: "거래 검색" },
+  { view: "fixed", icon: "💰", label: "고정 지출" }
 ];
 
 function Sidebar({ view, locked, native, onChangeView }: Props) {

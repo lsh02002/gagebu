@@ -56,3 +56,30 @@ pub struct SearchResult {
     pub income: i64,
     pub expense: i64,
 }
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FixedExpenseInput {
+    pub name: String,
+    pub category_id: i64,
+    pub amount: i64,
+    pub day_of_month: u32,
+    pub start_month: String,
+    pub active: bool,
+}
+
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FixedExpense {
+    pub id: i64,
+    pub name: String,
+    pub category_id: i64,
+    pub category_name: String,
+    pub amount: i64,
+    pub day_of_month: u32,
+    pub start_month: String,
+    pub active: bool,
+    pub due_date: String,
+    pub applied: bool,
+    pub transaction_id: Option<i64>,
+}

@@ -10,8 +10,9 @@ import { validateInput } from "../features/transactions/model";
 import type {
   SearchQuery,
   SearchResult,
+  FixedExpense,
+  FixedExpenseInput,
 } from "../features/transactions/types";
-
 
 export const native = isTauri();
 
@@ -126,5 +127,25 @@ export async function deleteCategory(id: number): Promise<void> {
 export function searchTransactions(query: SearchQuery) {
   return invoke<SearchResult>("search_transactions", {
     query,
+  });
+}
+
+export function getFixedExpenses(month: string) {
+  return invoke<FixedExpense[]>("get_fixed_expenses", {
+    month,
+  });
+}
+
+export function saveFixedExpense(input: FixedExpenseInput, id?: number) {
+  return invoke<void>("save_fixed_expense", {
+    input,
+    id: id ?? null,
+  });
+}
+
+export function applyFixedExpense(id: number, month: string) {
+  return invoke<number>("apply_fixed_expense", {
+    id,
+    month,
   });
 }

@@ -7,7 +7,8 @@ export type LedgerView =
   | "calendar"
   | "statistics"
   | "categories"
-  | "search";
+  | "search"
+  | "fixed";
 export interface Category {
   id: number;
   name: string;
@@ -49,3 +50,20 @@ export interface SearchResult {
 }
 
 export type SearchFilters = Omit<SearchQuery, "page">;
+
+export interface FixedExpenseInput {
+  name: string;
+  categoryId: number;
+  amount: number;
+  dayOfMonth: number;
+  startMonth: string;
+  active: boolean;
+}
+
+export interface FixedExpense extends FixedExpenseInput {
+  id: number;
+  categoryName: string;
+  dueDate: string;
+  applied: boolean;
+  transactionId: number | null;
+}

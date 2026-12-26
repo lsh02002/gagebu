@@ -44,6 +44,8 @@ fn append_rows(
 
 // SQL 백업 문자열 생성
 fn export_sql(conn: &mut Connection) -> Result<String, String> {
+    ensure_legacy_backup_supported(conn)?;
+    
     let tx = conn.transaction().map_err(err)?;
 
     let category_count: i64 = tx
@@ -133,6 +135,8 @@ fn import_sql(
     conn: &mut Connection,
     sql: &str,
 ) -> Result<(), String> {
+    ensure_legacy_backup_supported(conn)?;
+
     let mut lines = sql.lines();
 
     if lines.next() != Some(MAGIC) {
@@ -390,4 +394,23 @@ pub async fn restore_sql(
     })
     .await
     .map_err(err)?
+}
+
+fn ensure_legacy_backup_supported(
+    conn: &Connection,
+) -> Result<(), String> {
+    let exists: bool = conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM fixed_expenses)",
+        [],
+        |r| r.get(0),
+    ).map_err(|e| e.to_string())?;
+
+    if exists {
+        return Err(
+            "고정 지출을 지원하는 SQL 백업 업데이트가 필요합니다."
+                .into()
+        );
+    }
+
+    Ok(())
 }

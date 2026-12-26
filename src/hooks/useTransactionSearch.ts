@@ -25,12 +25,10 @@ interface LoadResult {
 
 export default function useTransactionSearch(version: number) {
   const [draft, setDraft] = useState<SearchFilters>(initialFilters);
-
   const [query, setQuery] = useState<SearchQuery>({
     ...initialFilters,
     page: 0,
   });
-
   const [result, setResult] = useState<LoadResult | null>(null);
 
   const currentResult =

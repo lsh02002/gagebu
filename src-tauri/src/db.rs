@@ -3,6 +3,8 @@ use chrono::NaiveDate;
 use rusqlite::{params, Connection};
 use std::{path::Path, time::Duration};
 use crate::models::{SearchQuery, SearchResult};
+use crate::models::{FixedExpense, FixedExpenseInput};
+use rusqlite::OptionalExtension;
 
 pub type DbResult<T> = Result<T, String>;
 
@@ -20,14 +22,32 @@ fn initialize(conn: &mut Connection) -> DbResult<()> {
     conn.pragma_update(None, "foreign_keys", "ON").map_err(db_error)?;
     let version: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0)).map_err(db_error)?;
     match version {
-        0 => {
+        0 | 1 => {
             let tx = conn.transaction().map_err(db_error)?;
-            tx.execute_batch(include_str!("../migrations/001_init.sql")).map_err(db_error)?;
+
+            if version == 0 {
+                tx.execute_batch(
+                    include_str!("../migrations/001_init.sql")
+                ).map_err(db_error)?;
+            }
+
+            tx.execute_batch(
+                include_str!("../migrations/002_fixed_expenses.sql")
+            ).map_err(db_error)?;
+
             tx.commit().map_err(db_error)?;
         }
-        1 => {}
-        _ => return Err("현재 앱에서 지원하지 않는 데이터베이스 버전입니다.".into()),
+
+        2 => {}
+
+        _ => {
+            return Err(
+                "현재 앱에서 지원하지 않는 데이터베이스 버전입니다."
+                    .into()
+            );
+        }
     }
+
     Ok(())
 }
 
@@ -353,6 +373,219 @@ pub fn search_transactions(
         income,
         expense,
     })
+}
+
+fn fixed_due_date(month: &str, day: u32) -> DbResult<String> {
+    if month.len() != 7
+        || !valid_date(&format!("{month}-01"))
+        || !(1..=31).contains(&day)
+    {
+        return Err("결제 날짜가 올바르지 않습니다.".into());
+    }
+
+    for d in (1..=day).rev() {
+        let date = format!("{month}-{d:02}");
+
+        if valid_date(&date) {
+            return Ok(date);
+        }
+    }
+
+    Err("결제일을 계산할 수 없습니다.".into())
+}
+
+pub fn get_fixed_expenses(
+    conn: &Connection,
+    month: &str,
+) -> DbResult<Vec<FixedExpense>> {
+    fixed_due_date(month, 1)?;
+
+    let mut stmt = conn.prepare(
+        "SELECT
+            f.id,
+            f.name,
+            f.category_id,
+            c.name,
+            f.amount,
+            f.day_of_month,
+            f.start_month,
+            f.active,
+            r.fixed_expense_id IS NOT NULL,
+            r.transaction_id
+         FROM fixed_expenses f
+         JOIN categories c ON c.id = f.category_id
+         LEFT JOIN fixed_expense_runs r
+            ON r.fixed_expense_id = f.id
+            AND r.month = ?1
+         ORDER BY f.active DESC, f.day_of_month, f.id"
+    ).map_err(db_error)?;
+
+    let mut items = stmt.query_map([month], |r| {
+        Ok(FixedExpense {
+            id: r.get(0)?,
+            name: r.get(1)?,
+            category_id: r.get(2)?,
+            category_name: r.get(3)?,
+            amount: r.get(4)?,
+            day_of_month: r.get(5)?,
+            start_month: r.get(6)?,
+            active: r.get(7)?,
+            applied: r.get(8)?,
+            transaction_id: r.get(9)?,
+            due_date: String::new(),
+        })
+    }).map_err(db_error)?
+      .collect::<Result<Vec<_>, _>>()
+      .map_err(db_error)?;
+
+    for item in &mut items {
+        item.due_date =
+            fixed_due_date(month, item.day_of_month)?;
+    }
+
+    Ok(items)
+}
+
+pub fn save_fixed_expense(
+    conn: &Connection,
+    id: Option<i64>,
+    input: &FixedExpenseInput,
+) -> DbResult<()> {
+    let name = input.name.trim();
+
+    if name.is_empty() || name.chars().count() > 60 {
+        return Err("이름은 1~60자로 입력해 주세요.".into());
+    }
+
+    let date = fixed_due_date(
+        &input.start_month,
+        input.day_of_month,
+    )?;
+
+    // 기존 거래 유효성 검사 재사용
+    validate(conn, &TransactionInput {
+        date,
+        kind: "EXPENSE".into(),
+        category_id: input.category_id,
+        amount: input.amount,
+        note: name.to_string(),
+    })?;
+
+    if let Some(id) = id {
+        let changed = conn.execute(
+            "UPDATE fixed_expenses
+             SET name=?1, category_id=?2,
+                 amount=?3, day_of_month=?4,
+                 start_month=?5, active=?6
+             WHERE id=?7",
+            params![
+                name,
+                input.category_id,
+                input.amount,
+                input.day_of_month,
+                input.start_month,
+                input.active,
+                id,
+            ],
+        ).map_err(db_error)?;
+
+        if changed == 0 {
+            return Err("고정 지출이 존재하지 않습니다.".into());
+        }
+    } else {
+        conn.execute(
+            "INSERT INTO fixed_expenses(
+                name, category_id, amount,
+                day_of_month, start_month, active
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                name,
+                input.category_id,
+                input.amount,
+                input.day_of_month,
+                input.start_month,
+                input.active,
+            ],
+        ).map_err(db_error)?;
+    }
+
+    Ok(())
+}
+
+pub fn apply_fixed_expense(
+    conn: &mut Connection,
+    id: i64,
+    month: &str,
+) -> DbResult<i64> {
+    fixed_due_date(month, 1)?;
+
+    let tx = conn.transaction().map_err(db_error)?;
+
+    let item = tx.query_row(
+        "SELECT name, category_id, amount,
+                day_of_month, start_month, active
+         FROM fixed_expenses WHERE id=?1",
+        [id],
+        |r| {
+            Ok(FixedExpenseInput {
+                name: r.get(0)?,
+                category_id: r.get(1)?,
+                amount: r.get(2)?,
+                day_of_month: r.get(3)?,
+                start_month: r.get(4)?,
+                active: r.get(5)?,
+            })
+        },
+    ).optional()
+     .map_err(db_error)?
+     .ok_or("고정 지출이 존재하지 않습니다.")?;
+
+    if !item.active || month < item.start_month.as_str() {
+        return Err("반영할 수 없는 고정 지출입니다.".into());
+    }
+
+    let date = fixed_due_date(month, item.day_of_month)?;
+
+    if date.as_str() >
+        chrono::Local::now().format("%Y-%m-%d").to_string().as_str()
+    {
+        return Err("아직 결제일이 되지 않았습니다.".into());
+    }
+
+    let exists: bool = tx.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM fixed_expense_runs
+            WHERE fixed_expense_id=?1 AND month=?2
+        )",
+        params![id, month],
+        |r| r.get(0),
+    ).map_err(db_error)?;
+
+    if exists {
+        return Err("이미 반영한 고정 지출입니다.".into());
+    }
+
+    let input = TransactionInput {
+        date,
+        kind: "EXPENSE".into(),
+        category_id: item.category_id,
+        amount: item.amount,
+        note: item.name,
+    };
+
+    // 기존 거래 생성 함수 재사용
+    let transaction_id = create(&tx, &input)?;
+
+    tx.execute(
+        "INSERT INTO fixed_expense_runs(
+            fixed_expense_id, month, transaction_id
+         ) VALUES (?1, ?2, ?3)",
+        params![id, month, transaction_id],
+    ).map_err(db_error)?;
+
+    tx.commit().map_err(db_error)?;
+
+    Ok(transaction_id)
 }
 
 #[cfg(test)]
