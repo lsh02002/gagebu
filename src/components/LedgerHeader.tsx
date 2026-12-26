@@ -18,6 +18,8 @@ const titles = {
   calendar: "달력 가계부",
   statistics: "통계",
   categories: "카테고리 관리",
+  search: "검색",
+  fixed: "고정지출 관리",
 };
 
 const currentLabels = {
@@ -27,6 +29,8 @@ const currentLabels = {
   calendar: "이번 달",
   statistics: "올해",
   categories: "",
+  search: "",
+  fixed: "",
 };
 
 export default function LedgerHeader({

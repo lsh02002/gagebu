@@ -41,6 +41,8 @@ function LedgerSummary({ totals, hasData, view }: Props) {
     calendar: "달력",
     statistics: "통계",
     categories: "카테고리",
+    search: "검색",
+    fixed: "고정 지출",
   };
 
   return (
