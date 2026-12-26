@@ -384,7 +384,7 @@ pub fn search_transactions(
     })
 }
 
-fn fixed_due_date(month: &str, day: u32) -> DbResult<String> {
+pub(crate) fn fixed_due_date(month: &str, day: u32) -> DbResult<String> {
     if month.len() != 7
         || !valid_date(&format!("{month}-01"))
         || !(1..=31).contains(&day)
