@@ -5,7 +5,8 @@ export type LedgerView =
   | "monthly"
   | "yearly"
   | "calendar"
-  | "statistics";
+  | "statistics"
+  | "categories";
 export interface Category {
   id: number;
   name: string;

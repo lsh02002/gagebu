@@ -4,6 +4,7 @@ import type {
   MonthData,
   Transaction,
   TransactionInput,
+  TransactionKind,
 } from "../features/transactions/types";
 import { validateInput } from "../features/transactions/model";
 
@@ -92,4 +93,27 @@ export async function restoreSql(): Promise<string | null> {
   }
 
   return invoke<string | null>("restore_sql");
+}
+
+export async function createCategory(
+  name: string,
+  kind: TransactionKind,
+): Promise<number> {
+  return invoke<number>("create_category", {
+    name,
+    kind,
+  });
+}
+
+export async function renameCategory(id: number, name: string): Promise<void> {
+  return invoke<void>("rename_category", {
+    id,
+    name,
+  });
+}
+
+export async function deleteCategory(id: number): Promise<void> {
+  return invoke<void>("delete_category", {
+    id,
+  });
 }

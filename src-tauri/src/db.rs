@@ -119,6 +119,110 @@ pub fn delete(conn: &Connection, id: i64) -> DbResult<()> {
     Ok(())
 }
 
+fn validate_category_name(name: &str) -> DbResult<&str> {
+    let name = name.trim();
+
+    if name.is_empty() || name.chars().count() > 30 {
+        return Err("카테고리 이름은 1~30자여야 합니다.".into());
+    }
+
+    if name.chars().any(|c| c.is_control()) {
+        return Err("올바른 카테고리 이름을 입력해 주세요.".into());
+    }
+
+    Ok(name)
+}
+
+pub fn create_category(
+    conn: &Connection,
+    name: &str,
+    kind: &str,
+) -> DbResult<i64> {
+    let name = validate_category_name(name)?;
+
+    if kind != "INCOME" && kind != "EXPENSE" {
+        return Err("잘못된 카테고리 유형입니다.".into());
+    }
+
+    let exists: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM categories
+         WHERE name = ?1 AND kind = ?2",
+        params![name, kind],
+        |row| row.get(0),
+    ).map_err(db_error)?;
+
+    if exists > 0 {
+        return Err("이미 존재하는 카테고리입니다.".into());
+    }
+
+    conn.execute(
+        "INSERT INTO categories(name, kind)
+         VALUES (?1, ?2)",
+        params![name, kind],
+    ).map_err(db_error)?;
+
+    Ok(conn.last_insert_rowid())
+}
+
+pub fn rename_category(
+    conn: &Connection,
+    id: i64,
+    name: &str,
+) -> DbResult<()> {
+    let name = validate_category_name(name)?;
+
+    let exists: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM categories
+         WHERE name = ?1
+         AND kind = (SELECT kind FROM categories WHERE id = ?2)
+         AND id != ?2",
+        params![name, id],
+        |row| row.get(0),
+    ).map_err(db_error)?;
+
+    if exists > 0 {
+        return Err("이미 존재하는 카테고리입니다.".into());
+    }
+
+    let changed = conn.execute(
+        "UPDATE categories SET name = ?1 WHERE id = ?2",
+        params![name, id],
+    ).map_err(db_error)?;
+
+    if changed == 0 {
+        return Err("카테고리가 존재하지 않습니다.".into());
+    }
+
+    Ok(())
+}
+
+pub fn delete_category(
+    conn: &Connection,
+    id: i64,
+) -> DbResult<()> {
+    let changed = conn.execute(
+        "DELETE FROM categories
+         WHERE id = ?1
+         AND NOT EXISTS (
+             SELECT 1 FROM transactions
+             WHERE category_id = ?1
+         )
+         AND (
+             SELECT COUNT(*) FROM categories AS c
+             WHERE c.kind = categories.kind
+         ) > 1",
+        params![id],
+    ).map_err(db_error)?;
+
+    if changed == 0 {
+        return Err(
+            "사용 중인 카테고리이거나 해당 유형의 마지막 카테고리이므로 삭제할 수 없습니다.".into()
+        );
+    }
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

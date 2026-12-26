@@ -40,6 +40,7 @@ function LedgerSummary({ totals, hasData, view }: Props) {
     yearly: "연별",
     calendar: "달력",
     statistics: "통계",
+    categories: "카테고리",
   };
 
   return (

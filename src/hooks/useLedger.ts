@@ -19,6 +19,9 @@ import {
   getMonth,
   getYear,
   saveTransaction,
+  createCategory,
+  renameCategory,
+  deleteCategory,
 } from "../lib/ledger";
 
 import type { LedgerView } from "../features/transactions/types";
@@ -56,6 +59,7 @@ export function useLedger() {
   const [notice, setNotice] = useState("");
 
   const [backupBusy, setBackupBusy] = useState(false);
+  const [categoryBusy, setCategoryBusy] = useState(false);
 
   // 파생 상태
   const month = selectedDate.slice(0, 7);
@@ -69,7 +73,7 @@ export function useLedger() {
   const loading = currentResult === null;
   const error = actionError || currentResult?.error || "";
 
-  const locked = editor !== null || deleting || backupBusy;
+  const locked = editor !== null || deleting || backupBusy || categoryBusy;
 
   // 거래 내역 조회
   useEffect(() => {
@@ -355,6 +359,49 @@ export function useLedger() {
     }
   }
 
+  async function changeCategory(
+    action: () => Promise<unknown>,
+    message: string,
+  ): Promise<boolean> {
+    if (locked) return false;
+
+    setCategoryBusy(true);
+    setActionError("");
+    setNotice("");
+
+    try {
+      await action();
+
+      setNotice(message);
+      setVersion((v) => v + 1);
+
+      return true;
+    } catch (e) {
+      setActionError(errorText(e));
+      return false;
+    } finally {
+      setCategoryBusy(false);
+    }
+  }
+
+  function addCategory(name: string, kind: TransactionKind) {
+    return changeCategory(
+      () => createCategory(name, kind),
+      "카테고리를 추가했어요.",
+    );
+  }
+
+  function editCategory(id: number, name: string) {
+    return changeCategory(
+      () => renameCategory(id, name),
+      "카테고리를 수정했어요.",
+    );
+  }
+
+  function removeCategory(id: number) {
+    return changeCategory(() => deleteCategory(id), "카테고리를 삭제했어요.");
+  }
+
   return {
     // 상태
     view,
@@ -375,6 +422,7 @@ export function useLedger() {
     periodTitle,
     initialDate,
     backupBusy,
+    categoryBusy,
 
     // 상태 변경 및 거래 관리 함수
     setFilter,
@@ -392,5 +440,8 @@ export function useLedger() {
     retry,
     backup,
     restore,
+    addCategory,
+    editCategory,
+    removeCategory,
   };
 }

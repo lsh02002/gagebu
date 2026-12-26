@@ -12,6 +12,7 @@ import LedgerFeedback from "./components/LedgerFeedback";
 import CalendarLedger from "./components/CalendarLedger";
 import StatisticsLedger from "./components/StatisticsLedger";
 import BackupControls from "./components/BackupControls";
+import CategoryManager from "./components/CategoryManager";
 
 export default function App() {
   const ledger = useLedger();
@@ -45,11 +46,13 @@ export default function App() {
           />
         )}
 
-        <LedgerSummary
-          totals={ledger.totals}
-          hasData={ledger.data !== null}
-          view={ledger.view}
-        />
+        {ledger.view !== "categories" && (
+          <LedgerSummary
+            totals={ledger.totals}
+            hasData={ledger.data !== null}
+            view={ledger.view}
+          />
+        )}
 
         <LedgerFeedback
           notice={ledger.notice}
@@ -104,6 +107,17 @@ export default function App() {
                 onOpenDay={ledger.openDay}
               />
             ) : null
+          ) : ledger.view === "categories" ? (
+            <CategoryManager
+              categories={ledger.data?.categories ?? []}
+              loading={ledger.loading}
+              locked={
+                ledger.locked || ledger.loading || !ledger.data || !native
+              }
+              onAdd={ledger.addCategory}
+              onEdit={ledger.editCategory}
+              onDelete={ledger.removeCategory}
+            />
           ) : ledger.view === "statistics" ? (
             ledger.loading ? (
               <div className="empty">불러오는 중...</div>

@@ -32,3 +32,35 @@ pub fn delete_transaction(state: State<'_, Database>, id: i64) -> Result<(), Str
     let conn = connection(state.inner())?;
     db::delete(&conn, id)
 }
+
+#[tauri::command]
+pub fn create_category(
+    state: State<'_, Database>,
+    name: String,
+    kind: String,
+) -> Result<i64, String> {
+    let conn = connection(state.inner())?;
+
+    db::create_category(&conn, &name, &kind)
+}
+
+#[tauri::command]
+pub fn rename_category(
+    state: State<'_, Database>,
+    id: i64,
+    name: String,
+) -> Result<(), String> {
+    let conn = connection(state.inner())?;
+
+    db::rename_category(&conn, id, &name)
+}
+
+#[tauri::command]
+pub fn delete_category(
+    state: State<'_, Database>,
+    id: i64,
+) -> Result<(), String> {
+    let conn = connection(state.inner())?;
+
+    db::delete_category(&conn, id)
+}

@@ -16,7 +16,8 @@ const titles = {
   monthly: "월별 가계부",
   yearly: "연별 가계부",
   calendar: "달력 가계부",
-  statistics: "통계"
+  statistics: "통계",
+  categories: "카테고리 관리",
 };
 
 const currentLabels = {
@@ -25,6 +26,7 @@ const currentLabels = {
   yearly: "올해",
   calendar: "이번 달",
   statistics: "올해",
+  categories: "",
 };
 
 export default function LedgerHeader({
@@ -37,21 +39,24 @@ export default function LedgerHeader({
   onMove,
   onCurrent,
 }: Props) {
+  const isCategories = view === "categories";
+
   return (
     <>
       <header className="page-header">
         <div>
-          <p className="eyebrow">{titles[view]}</p>
-          <h1>{periodTitle}</h1>
+          {!isCategories && <p className="eyebrow">{titles[view]}</p>}
+          <h1>{isCategories ? "카테고리 관리" : periodTitle}</h1>
         </div>
-
-        <button
-          className="primary add-button"
-          disabled={!canAdd || locked}
-          onClick={onAdd}
-        >
-          ＋ 거래 추가
-        </button>
+        {!isCategories && (
+          <button
+            className="primary add-button"
+            disabled={!canAdd || locked}
+            onClick={onAdd}
+          >
+            ＋ 거래 추가
+          </button>
+        )}
       </header>
 
       {!native && (
@@ -61,37 +66,39 @@ export default function LedgerHeader({
         </div>
       )}
 
-      <div className="month-controls">
-        <div className="button-group">
-          <button
-            className="icon-button"
-            aria-label="이전 기간"
-            disabled={locked}
-            onClick={() => onMove(-1)}
-          >
-            ‹
-          </button>
+      {!isCategories && (
+        <div className="month-controls">
+          <div className="button-group">
+            <button
+              className="icon-button"
+              aria-label="이전 기간"
+              disabled={locked}
+              onClick={() => onMove(-1)}
+            >
+              ‹
+            </button>
 
-          <span className="month-label">{periodTitle}</span>
+            <span className="month-label">{periodTitle}</span>
+
+            <button
+              className="icon-button"
+              aria-label="다음 기간"
+              disabled={locked}
+              onClick={() => onMove(1)}
+            >
+              ›
+            </button>
+          </div>
 
           <button
-            className="icon-button"
-            aria-label="다음 기간"
+            className="secondary today-button"
             disabled={locked}
-            onClick={() => onMove(1)}
+            onClick={onCurrent}
           >
-            ›
+            {currentLabels[view]}
           </button>
         </div>
-
-        <button
-          className="secondary today-button"
-          disabled={locked}
-          onClick={onCurrent}
-        >
-          {currentLabels[view]}
-        </button>
-      </div>
+      )}
     </>
   );
 }

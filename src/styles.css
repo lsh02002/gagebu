@@ -1312,3 +1312,44 @@ body:has(.sidebar-drawer[open]) {
   gap: 8px;
   margin-bottom: 16px;
 }
+
+.category-manager {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.category-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+}
+
+.category-form input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.category-form button {
+  flex-shrink: 0;
+}
+
+.category-list {
+  padding: 0 20px 20px;
+}
+
+.category-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.category-row:last-child {
+  border-bottom: none;
+}
