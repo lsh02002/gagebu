@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-import type { Category, TransactionKind } from "../features/transactions/types";
+import type { Category, TransactionKind } from "../types/types";
 
 interface Props {
   categories: Category[];

@@ -1,4 +1,4 @@
-import type { Transaction, TransactionInput } from "./types";
+import type { Transaction, TransactionInput } from "../types/types";
 
 export const MAX_AMOUNT = 999_999_999_999;
 export const NOTE_LIMIT = 100;

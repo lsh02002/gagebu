@@ -1,9 +1,5 @@
-import type { Transaction } from "../features/transactions/types";
-import {
-  localDate,
-  summarize,
-  formatMoney,
-} from "../features/transactions/model";
+import type { Transaction } from "../types/types";
+import { localDate, summarize, formatMoney } from "../utils/utils";
 import { memo, useState, useMemo } from "react";
 import CalendarDayModal from "./CalendarDayModal";
 

@@ -4,12 +4,8 @@ import type {
   Transaction,
   TransactionInput,
   TransactionKind,
-} from "../features/transactions/types";
-import {
-  MAX_AMOUNT,
-  NOTE_LIMIT,
-  validateInput,
-} from "../features/transactions/model";
+} from "../types/types";
+import { MAX_AMOUNT, NOTE_LIMIT, validateInput } from "../utils/utils";
 
 interface Props {
   categories: Category[];

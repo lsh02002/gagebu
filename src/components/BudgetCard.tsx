@@ -1,6 +1,6 @@
 import { memo } from "react";
-import { formatMoney } from "../features/transactions/model";
-import type { BudgetItem } from "../features/transactions/types";
+import { formatMoney } from "../utils/utils";
+import type { BudgetItem } from "../types/types";
 
 interface Props {
   item: BudgetItem;

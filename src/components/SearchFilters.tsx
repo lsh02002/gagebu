@@ -4,7 +4,7 @@ import type {
   Category,
   SearchFilters as FilterValues,
   TransactionKind,
-} from "../features/transactions/types";
+} from "../types/types";
 
 interface Props {
   value: FilterValues;

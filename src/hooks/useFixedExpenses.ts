@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { localDate } from "../features/transactions/model";
+import { localDate } from "../utils/utils";
 
 import {
   getFixedExpenses,
@@ -7,10 +7,7 @@ import {
   applyFixedExpense,
 } from "../lib/ledger";
 
-import type {
-  FixedExpense,
-  FixedExpenseInput,
-} from "../features/transactions/types";
+import type { FixedExpense, FixedExpenseInput } from "../types/types";
 
 interface LoadResult {
   month: string;

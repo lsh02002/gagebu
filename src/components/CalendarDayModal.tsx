@@ -1,10 +1,6 @@
 import { useEffect, useRef } from "react";
-import type { Transaction } from "../features/transactions/types";
-import {
-  formatMoney,
-  summarize,
-  monthTitle,
-} from "../features/transactions/model";
+import type { Transaction } from "../types/types";
+import { formatMoney, summarize, monthTitle } from "../utils/utils";
 
 import LedgerSummary from "./LedgerSummary";
 

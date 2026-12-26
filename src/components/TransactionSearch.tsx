@@ -2,7 +2,7 @@ import { memo } from "react";
 import useTransactionSearch from "../hooks/useTransactionSearch";
 import SearchFilters from "./SearchFilters";
 import SearchResults from "./SearchResults";
-import type { Category, Transaction } from "../features/transactions/types";
+import type { Category, Transaction } from "../types/types";
 
 interface Props {
   version: number;

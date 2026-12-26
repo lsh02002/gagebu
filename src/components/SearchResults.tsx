@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
-import { formatMoney } from "../features/transactions/model";
-import type { SearchResult, Transaction } from "../features/transactions/types";
+import { formatMoney } from "../utils/utils";
+import type { SearchResult, Transaction } from "../types/types";
 
 interface Props {
   data: SearchResult;

@@ -1,17 +1,12 @@
 import { memo, useState } from "react";
-import type { ReactNode } from "react";
 
 import useBudgets from "../hooks/useBudgets";
 import BudgetCard from "./BudgetCard";
 import BudgetForm from "./BudgetForm";
 
-import {
-  formatMoney,
-  localDate,
-  shiftMonth,
-} from "../features/transactions/model";
+import { formatMoney, localDate, shiftMonth } from "../utils/utils";
 
-import type { BudgetItem } from "../features/transactions/types";
+import type { BudgetItem } from "../types/types";
 
 interface Props {
   version: number;

@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import type { LedgerView } from "../features/transactions/types";
+import type { LedgerView } from "../types/types";
 
 interface Props {
   view: LedgerView;
@@ -21,7 +21,7 @@ const menus: {
   { view: "categories", icon: "☷", label: "카테고리 관리" },
   { view: "search", icon: "🔍", label: "거래 검색" },
   { view: "fixed", icon: "💰", label: "고정 지출" },
-  { view: "budget", icon: "📊", label: "예산 관리" }
+  { view: "budget", icon: "📊", label: "예산 관리" },
 ];
 
 function Sidebar({ view, locked, native, onChangeView }: Props) {

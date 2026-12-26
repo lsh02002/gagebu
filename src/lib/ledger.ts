@@ -6,14 +6,14 @@ import type {
   Transaction,
   TransactionInput,
   TransactionKind,
-} from "../features/transactions/types";
-import { validateInput } from "../features/transactions/model";
+} from "../types/types";
+import { validateInput } from "../utils/utils";
 import type {
   SearchQuery,
   SearchResult,
   FixedExpense,
   FixedExpenseInput,
-} from "../features/transactions/types";
+} from "../types/types";
 
 export const native = isTauri();
 

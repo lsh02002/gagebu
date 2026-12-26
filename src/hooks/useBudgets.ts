@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getBudgets, saveBudget, copyPreviousBudgets } from "../lib/ledger";
-import { localDate } from "../features/transactions/model";
-import type { BudgetItem } from "../features/transactions/types";
+import { localDate } from "../utils/utils";
+import type { BudgetItem } from "../types/types";
 
 interface LoadResult {
   month: string;
