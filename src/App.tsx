@@ -42,13 +42,16 @@ export default function App() {
           />
         )}
 
-        {native && (
-          <BackupControls
-            locked={ledger.locked}
-            onBackup={ledger.backup}
-            onRestore={ledger.restore}
-          />
-        )}
+        {ledger.view !== "categories" &&
+          ledger.view !== "search" &&
+          ledger.view !== "fixed" &&
+          native && (
+            <BackupControls
+              locked={ledger.locked}
+              onBackup={ledger.backup}
+              onRestore={ledger.restore}
+            />
+          )}
 
         {ledger.view !== "categories" &&
           ledger.view !== "search" &&
