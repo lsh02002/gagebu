@@ -8,7 +8,8 @@ export type LedgerView =
   | "statistics"
   | "categories"
   | "search"
-  | "fixed";
+  | "fixed"
+  | "budget";
 export interface Category {
   id: number;
   name: string;
@@ -66,4 +67,11 @@ export interface FixedExpense extends FixedExpenseInput {
   dueDate: string;
   applied: boolean;
   transactionId: number | null;
+}
+
+export interface BudgetItem {
+  categoryId: number;
+  categoryName: string;
+  amount: number | null;
+  spent: number;
 }

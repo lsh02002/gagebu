@@ -3,6 +3,7 @@ use rusqlite::Connection;
 use std::sync::{Mutex, MutexGuard};
 use tauri::State;
 use crate::models::{SearchQuery, SearchResult};
+use crate::models::BudgetItem;
 
 pub struct Database(pub Mutex<Connection>);
 
@@ -108,4 +109,26 @@ pub fn apply_fixed_expense(
     let mut conn = connection(state.inner())?;
 
     db::apply_fixed_expense(&mut conn, id, &month)
+}
+
+#[tauri::command]
+pub fn get_budgets(
+    state: tauri::State<'_, Database>,
+    month: String,
+) -> Result<Vec<BudgetItem>, String> {
+    let conn = connection(state.inner())?;
+
+    db::get_budgets(&conn, &month)
+}
+
+#[tauri::command]
+pub fn save_budget(
+    state: tauri::State<'_, Database>,
+    month: String,
+    category_id: i64,
+    amount: Option<i64>,
+) -> Result<(), String> {
+    let conn = connection(state.inner())?;
+
+    db::save_budget(&conn, &month, category_id, amount)
 }

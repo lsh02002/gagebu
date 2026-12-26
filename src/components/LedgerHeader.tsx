@@ -20,6 +20,7 @@ const titles = {
   categories: "카테고리 관리",
   search: "검색",
   fixed: "고정지출 관리",
+  budget: "예산 관리"
 };
 
 const currentLabels = {
@@ -31,6 +32,7 @@ const currentLabels = {
   categories: "",
   search: "",
   fixed: "",
+  budget: ""
 };
 
 export default function LedgerHeader({

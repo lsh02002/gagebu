@@ -1,5 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type {
+  BudgetItem,
   Category,
   MonthData,
   Transaction,
@@ -147,5 +148,23 @@ export function applyFixedExpense(id: number, month: string) {
   return invoke<number>("apply_fixed_expense", {
     id,
     month,
+  });
+}
+
+export function getBudgets(month: string) {
+  return invoke<BudgetItem[]>("get_budgets", {
+    month,
+  });
+}
+
+export function saveBudget(
+  month: string,
+  categoryId: number,
+  amount: number | null,
+) {
+  return invoke<void>("save_budget", {
+    month,
+    categoryId,
+    amount,
   });
 }

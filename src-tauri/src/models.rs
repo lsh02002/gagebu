@@ -83,3 +83,12 @@ pub struct FixedExpense {
     pub applied: bool,
     pub transaction_id: Option<i64>,
 }
+
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BudgetItem {
+    pub category_id: i64,
+    pub category_name: String,
+    pub amount: Option<i64>,
+    pub spent: i64,
+}

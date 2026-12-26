@@ -15,6 +15,7 @@ import BackupControls from "./components/BackupControls";
 import CategoryManager from "./components/CategoryManager";
 import TransactionSearch from "./components/TransactionSearch";
 import FixedExpenseManager from "./components/FixedExpenseManager";
+import BudgetManager from "./components/BudgetManager";
 
 export default function App() {
   const ledger = useLedger();
@@ -29,22 +30,25 @@ export default function App() {
       />
 
       <main className="main">
-        {ledger.view !== "search" && ledger.view !== "fixed" && (
-          <LedgerHeader
-            view={ledger.view}
-            periodTitle={ledger.periodTitle}
-            native={native}
-            locked={ledger.locked}
-            canAdd={!ledger.loading && ledger.data !== null}
-            onAdd={ledger.add}
-            onMove={ledger.movePeriod}
-            onCurrent={ledger.goToCurrentPeriod}
-          />
-        )}
+        {ledger.view !== "search" &&
+          ledger.view !== "fixed" &&
+          ledger.view !== "budget" && (
+            <LedgerHeader
+              view={ledger.view}
+              periodTitle={ledger.periodTitle}
+              native={native}
+              locked={ledger.locked}
+              canAdd={!ledger.loading && ledger.data !== null}
+              onAdd={ledger.add}
+              onMove={ledger.movePeriod}
+              onCurrent={ledger.goToCurrentPeriod}
+            />
+          )}
 
         {ledger.view !== "categories" &&
           ledger.view !== "search" &&
           ledger.view !== "fixed" &&
+          ledger.view !== "budget" &&
           native && (
             <BackupControls
               locked={ledger.locked}
@@ -55,7 +59,8 @@ export default function App() {
 
         {ledger.view !== "categories" &&
           ledger.view !== "search" &&
-          ledger.view !== "fixed" && (
+          ledger.view !== "fixed" &&
+          ledger.view !== "budget" && (
             <LedgerSummary
               totals={ledger.totals}
               hasData={ledger.data !== null}
@@ -162,6 +167,18 @@ export default function App() {
             ) : (
               <div className="empty">
                 고정 지출 관리는 Tauri 앱에서 이용해 주세요.
+              </div>
+            )
+          ) : ledger.view === "budget" ? (
+            native ? (
+              <BudgetManager
+                version={ledger.version}
+                locked={ledger.locked}
+                onChanged={ledger.refreshLedger}                
+              />
+            ) : (
+              <div className="empty">
+                예산 관리는 Tauri 앱에서 이용해 주세요.
               </div>
             )
           ) : null}

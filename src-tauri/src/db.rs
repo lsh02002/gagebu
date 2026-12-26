@@ -5,6 +5,7 @@ use std::{path::Path, time::Duration};
 use crate::models::{SearchQuery, SearchResult};
 use crate::models::{FixedExpense, FixedExpenseInput};
 use rusqlite::OptionalExtension;
+use crate::models::BudgetItem;
 
 pub type DbResult<T> = Result<T, String>;
 
@@ -22,23 +23,31 @@ fn initialize(conn: &mut Connection) -> DbResult<()> {
     conn.pragma_update(None, "foreign_keys", "ON").map_err(db_error)?;
     let version: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0)).map_err(db_error)?;
     match version {
-        0 | 1 => {
+        0 | 1 | 2 => {
             let tx = conn.transaction().map_err(db_error)?;
 
-            if version == 0 {
+            if version < 1 {
                 tx.execute_batch(
                     include_str!("../migrations/001_init.sql")
                 ).map_err(db_error)?;
             }
 
-            tx.execute_batch(
-                include_str!("../migrations/002_fixed_expenses.sql")
-            ).map_err(db_error)?;
+            if version < 2 {
+                tx.execute_batch(
+                    include_str!("../migrations/002_fixed_expenses.sql")
+                ).map_err(db_error)?;
+            }
+
+            if version < 3 {
+                tx.execute_batch(
+                    include_str!("../migrations/003_budgets.sql")
+                ).map_err(db_error)?;
+            }
 
             tx.commit().map_err(db_error)?;
         }
 
-        2 => {}
+        3 => {}
 
         _ => {
             return Err(
@@ -587,6 +596,112 @@ pub fn apply_fixed_expense(
 
     Ok(transaction_id)
 }
+
+pub fn get_budgets(
+    conn: &Connection,
+    month: &str,
+) -> DbResult<Vec<BudgetItem>> {
+    if month.len() != 7
+        || !valid_date(&format!("{month}-01"))
+    {
+        return Err("조회 월이 올바르지 않습니다.".into());
+    }
+
+    let mut stmt = conn.prepare(
+        "SELECT
+            c.id,
+            c.name,
+            b.amount,
+            COALESCE(t.spent, 0)
+         FROM categories c
+         LEFT JOIN budgets b
+            ON b.category_id = c.id
+            AND b.month = ?3
+         LEFT JOIN (
+            SELECT category_id, SUM(amount) AS spent
+            FROM transactions
+            WHERE kind = 'EXPENSE'
+              AND transaction_date BETWEEN ?1 AND ?2
+            GROUP BY category_id
+         ) t ON t.category_id = c.id
+         WHERE c.kind = 'EXPENSE'
+         ORDER BY c.id"
+    ).map_err(db_error)?;
+
+    let items = stmt.query_map(
+        params![
+            format!("{month}-01"),
+            format!("{month}-31"),
+            month,
+        ],
+        |r| {
+            Ok(BudgetItem {
+                category_id: r.get(0)?,
+                category_name: r.get(1)?,
+                amount: r.get(2)?,
+                spent: r.get(3)?,
+            })
+        },
+    ).map_err(db_error)?
+     .collect::<Result<Vec<_>, _>>()
+     .map_err(db_error)?;
+
+    Ok(items)
+}
+
+pub fn save_budget(
+    conn: &Connection,
+    month: &str,
+    category_id: i64,
+    amount: Option<i64>,
+) -> DbResult<()> {
+    if month.len() != 7
+        || !valid_date(&format!("{month}-01"))
+    {
+        return Err("예산 월이 올바르지 않습니다.".into());
+    }
+
+    let exists: bool = conn.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM categories
+            WHERE id = ?1 AND kind = 'EXPENSE'
+        )",
+        [category_id],
+        |r| r.get(0),
+    ).map_err(db_error)?;
+
+    if !exists {
+        return Err("지출 카테고리를 선택해 주세요.".into());
+    }
+
+    match amount {
+        Some(value) => {
+            if !(1..=MAX_AMOUNT).contains(&value) {
+                return Err("예산 금액을 확인해 주세요.".into());
+            }
+
+            conn.execute(
+                "INSERT INTO budgets(month, category_id, amount)
+                 VALUES (?1, ?2, ?3)
+                 ON CONFLICT(month, category_id)
+                 DO UPDATE SET amount = excluded.amount",
+                params![month, category_id, value],
+            ).map_err(db_error)?;
+        }
+
+        None => {
+            conn.execute(
+                "DELETE FROM budgets
+                 WHERE month = ?1 AND category_id = ?2",
+                params![month, category_id],
+            ).map_err(db_error)?;
+        }
+    }
+
+    Ok(())
+}
+
+
 
 #[cfg(test)]
 mod tests {
