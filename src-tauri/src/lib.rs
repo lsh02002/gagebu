@@ -25,6 +25,7 @@ pub fn run() {
             commands::create_category,
             commands::rename_category,
             commands::delete_category,
+            commands::search_transactions,
             backup::backup_sql,
             backup::restore_sql
         ])

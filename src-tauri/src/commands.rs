@@ -2,6 +2,7 @@ use crate::{db, models::{MonthData, TransactionInput}};
 use rusqlite::Connection;
 use std::sync::{Mutex, MutexGuard};
 use tauri::State;
+use crate::models::{SearchQuery, SearchResult};
 
 pub struct Database(pub Mutex<Connection>);
 
@@ -63,4 +64,14 @@ pub fn delete_category(
     let conn = connection(state.inner())?;
 
     db::delete_category(&conn, id)
+}
+
+#[tauri::command]
+pub fn search_transactions(
+    state: tauri::State<'_, Database>,
+    query: SearchQuery,
+) -> Result<SearchResult, String> {
+    let conn = connection(state.inner())?;
+
+    db::search_transactions(&conn, &query)
 }

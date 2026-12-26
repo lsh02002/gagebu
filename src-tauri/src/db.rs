@@ -2,6 +2,7 @@ use crate::models::{Category, MonthData, Transaction, TransactionInput};
 use chrono::NaiveDate;
 use rusqlite::{params, Connection};
 use std::{path::Path, time::Duration};
+use crate::models::{SearchQuery, SearchResult};
 
 pub type DbResult<T> = Result<T, String>;
 
@@ -221,6 +222,137 @@ pub fn delete_category(
     }
 
     Ok(())
+}
+
+pub fn search_transactions(
+    conn: &Connection,
+    query: &SearchQuery,
+) -> DbResult<SearchResult> {
+    let keyword = query.keyword.trim();
+
+    if keyword.chars().count() > 100 {
+        return Err("검색어는 100자 이하로 입력해 주세요.".into());
+    }
+
+    for date in [&query.start_date, &query.end_date]
+        .into_iter()
+        .flatten()
+    {
+        if !valid_date(date) {
+            return Err("검색 날짜를 확인해 주세요.".into());
+        }
+    }
+
+    if let (Some(start), Some(end)) =
+        (&query.start_date, &query.end_date)
+    {
+        if start > end {
+            return Err("종료일은 시작일보다 빠를 수 없습니다.".into());
+        }
+    }
+
+    if let Some(kind) = &query.kind {
+        if kind != "INCOME" && kind != "EXPENSE" {
+            return Err("거래 유형이 올바르지 않습니다.".into());
+        }
+    }
+
+    const PAGE_SIZE: i64 = 100;
+
+    let offset = i64::from(query.page) * PAGE_SIZE;
+
+    let condition = "
+        FROM transactions t
+        JOIN categories c ON c.id = t.category_id
+        WHERE (
+            ?1 = ''
+            OR instr(lower(t.note), lower(?1)) > 0
+            OR instr(lower(c.name), lower(?1)) > 0
+        )
+        AND (?2 IS NULL OR t.transaction_date >= ?2)
+        AND (?3 IS NULL OR t.transaction_date <= ?3)
+        AND (?4 IS NULL OR t.kind = ?4)
+        AND (?5 IS NULL OR t.category_id = ?5)
+    ";
+
+    // 검색 결과 전체 건수 및 합계
+    let summary_sql = format!(
+        "SELECT COUNT(*),
+            COALESCE(SUM(
+                CASE WHEN t.kind = 'INCOME'
+                THEN t.amount ELSE 0 END
+            ), 0),
+            COALESCE(SUM(
+                CASE WHEN t.kind = 'EXPENSE'
+                THEN t.amount ELSE 0 END
+            ), 0)
+        {condition}"
+    );
+
+    let (total_count, income, expense): (i64, i64, i64) =
+        conn.query_row(
+            &summary_sql,
+            params![
+                keyword,
+                query.start_date,
+                query.end_date,
+                query.kind,
+                query.category_id,
+            ],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .map_err(db_error)?;
+
+    // 현재 페이지의 거래 내역
+    let sql = format!(
+        "SELECT
+            t.id,
+            t.transaction_date,
+            t.kind,
+            t.category_id,
+            c.name,
+            t.amount,
+            t.note
+        {condition}
+        ORDER BY t.transaction_date DESC, t.id DESC
+        LIMIT ?6 OFFSET ?7"
+    );
+
+    let mut stmt = conn.prepare(&sql).map_err(db_error)?;
+
+    let transactions = stmt
+        .query_map(
+            params![
+                keyword,
+                query.start_date,
+                query.end_date,
+                query.kind,
+                query.category_id,
+                PAGE_SIZE,
+                offset,
+            ],
+            |r| {
+                Ok(Transaction {
+                    id: r.get(0)?,
+                    date: r.get(1)?,
+                    kind: r.get(2)?,
+                    category_id: r.get(3)?,
+                    category_name: r.get(4)?,
+                    amount: r.get(5)?,
+                    note: r.get(6)?,
+                })
+            },
+        )
+        .map_err(db_error)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(db_error)?;
+
+    Ok(SearchResult {
+        transactions,
+        total_count,
+        income,
+        expense,
+    })
 }
 
 #[cfg(test)]

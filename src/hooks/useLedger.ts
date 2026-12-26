@@ -402,6 +402,11 @@ export function useLedger() {
     return changeCategory(() => deleteCategory(id), "카테고리를 삭제했어요.");
   }
 
+  function editSearchTransaction(transaction: Transaction) {
+    setConfirmId(null);
+    setEditor(transaction);
+  }
+
   return {
     // 상태
     view,
@@ -423,6 +428,7 @@ export function useLedger() {
     initialDate,
     backupBusy,
     categoryBusy,
+    searchVersion: version,
 
     // 상태 변경 및 거래 관리 함수
     setFilter,
@@ -443,5 +449,7 @@ export function useLedger() {
     addCategory,
     editCategory,
     removeCategory,
+    editSearchTransaction,
+    removeSearchTransaction: remove,
   };
 }

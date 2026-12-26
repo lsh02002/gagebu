@@ -6,7 +6,8 @@ export type LedgerView =
   | "yearly"
   | "calendar"
   | "statistics"
-  | "categories";
+  | "categories"
+  | "search";
 export interface Category {
   id: number;
   name: string;
@@ -30,3 +31,21 @@ export interface MonthData {
   categories: Category[];
   transactions: Transaction[];
 }
+
+export interface SearchQuery {
+  keyword: string;
+  startDate: string | null;
+  endDate: string | null;
+  kind: TransactionKind | null;
+  categoryId: number | null;
+  page: number;
+}
+
+export interface SearchResult {
+  transactions: Transaction[];
+  totalCount: number;
+  income: number;
+  expense: number;
+}
+
+export type SearchFilters = Omit<SearchQuery, "page">;

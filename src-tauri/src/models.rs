@@ -36,3 +36,23 @@ pub struct MonthData {
     pub categories: Vec<Category>,
     pub transactions: Vec<Transaction>,
 }
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchQuery {
+    pub keyword: String,
+    pub start_date: Option<String>,
+    pub end_date: Option<String>,
+    pub kind: Option<String>,
+    pub category_id: Option<i64>,
+    pub page: u32,
+}
+
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchResult {
+    pub transactions: Vec<Transaction>,
+    pub total_count: i64,
+    pub income: i64,
+    pub expense: i64,
+}

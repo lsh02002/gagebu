@@ -7,6 +7,11 @@ import type {
   TransactionKind,
 } from "../features/transactions/types";
 import { validateInput } from "../features/transactions/model";
+import type {
+  SearchQuery,
+  SearchResult,
+} from "../features/transactions/types";
+
 
 export const native = isTauri();
 
@@ -115,5 +120,11 @@ export async function renameCategory(id: number, name: string): Promise<void> {
 export async function deleteCategory(id: number): Promise<void> {
   return invoke<void>("delete_category", {
     id,
+  });
+}
+
+export function searchTransactions(query: SearchQuery) {
+  return invoke<SearchResult>("search_transactions", {
+    query,
   });
 }

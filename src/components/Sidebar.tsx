@@ -19,6 +19,7 @@ const menus: {
   { view: "calendar", icon: "▦", label: "달력 가계부" },
   { view: "statistics", icon: "▧", label: "통계" },
   { view: "categories", icon: "☷", label: "카테고리 관리" },
+  { view: "search", icon: "🔍", label: "거래 검색" },
 ];
 
 function Sidebar({ view, locked, native, onChangeView }: Props) {

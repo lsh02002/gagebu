@@ -13,6 +13,7 @@ import CalendarLedger from "./components/CalendarLedger";
 import StatisticsLedger from "./components/StatisticsLedger";
 import BackupControls from "./components/BackupControls";
 import CategoryManager from "./components/CategoryManager";
+import TransactionSearch from "./components/TransactionSearch";
 
 export default function App() {
   const ledger = useLedger();
@@ -27,16 +28,18 @@ export default function App() {
       />
 
       <main className="main">
-        <LedgerHeader
-          view={ledger.view}
-          periodTitle={ledger.periodTitle}
-          native={native}
-          locked={ledger.locked}
-          canAdd={!ledger.loading && ledger.data !== null}
-          onAdd={ledger.add}
-          onMove={ledger.movePeriod}
-          onCurrent={ledger.goToCurrentPeriod}
-        />
+        {ledger.view !== "search" && (
+          <LedgerHeader
+            view={ledger.view}
+            periodTitle={ledger.periodTitle}
+            native={native}
+            locked={ledger.locked}
+            canAdd={!ledger.loading && ledger.data !== null}
+            onAdd={ledger.add}
+            onMove={ledger.movePeriod}
+            onCurrent={ledger.goToCurrentPeriod}
+          />
+        )}
 
         {native && (
           <BackupControls
@@ -46,7 +49,7 @@ export default function App() {
           />
         )}
 
-        {ledger.view !== "categories" && (
+        {ledger.view !== "categories" && ledger.view !== "search" && (
           <LedgerSummary
             totals={ledger.totals}
             hasData={ledger.data !== null}
@@ -127,6 +130,21 @@ export default function App() {
                 transactions={ledger.transactions}
               />
             ) : null
+          ) : ledger.view === "search" ? (
+            native ? (
+              <TransactionSearch
+                version={ledger.searchVersion}
+                categories={ledger.data?.categories ?? []}
+                locked={ledger.locked}
+                canEdit={!ledger.loading && ledger.data !== null}
+                onEdit={ledger.editSearchTransaction}
+                onDelete={ledger.removeSearchTransaction}
+              />
+            ) : (
+              <div className="empty">
+                거래 검색은 Tauri 앱에서 사용할 수 있습니다.
+              </div>
+            )
           ) : null}
 
           {ledger.editor && ledger.data && (
