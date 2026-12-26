@@ -31,7 +31,7 @@ pnpm dev
 
 ## 4. 구조
 
-gagebu-mvp/
+gagebu/
 ├─ src/
 │ ├─ components/
 │ │ ├─ MonthlyLedger.tsx

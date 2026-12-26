@@ -1,11 +1,11 @@
 [package]
-name = "gagebu_mvp"
+name = "gagebu"
 version = "0.1.0"
 edition = "2021"
 description = "Windows용 로컬 가계부 MVP"
 
 [lib]
-name = "gagebu_mvp_lib"
+name = "gagebu_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
