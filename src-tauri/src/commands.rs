@@ -132,3 +132,13 @@ pub fn save_budget(
 
     db::save_budget(&conn, &month, category_id, amount)
 }
+
+#[tauri::command]
+pub fn copy_previous_budgets(
+    state: tauri::State<'_, Database>,
+    month: String,
+) -> Result<usize, String> {
+    let conn = connection(state.inner())?;
+
+    db::copy_previous_budgets(&conn, &month)
+}

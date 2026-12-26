@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { getBudgets, saveBudget } from "../lib/ledger";
+import { getBudgets, saveBudget, copyPreviousBudgets } from "../lib/ledger";
 import { localDate } from "../features/transactions/model";
 import type { BudgetItem } from "../features/transactions/types";
 
@@ -17,6 +17,7 @@ export default function useBudgets(version: number, onChanged: () => void) {
   const [result, setResult] = useState<LoadResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const current =
     result?.month === month && result.version === version ? result : null;
@@ -88,6 +89,7 @@ export default function useBudgets(version: number, onChanged: () => void) {
       return;
 
     setActionError("");
+    setNotice("");
     setMonth(next);
   }
 
@@ -112,6 +114,29 @@ export default function useBudgets(version: number, onChanged: () => void) {
     }
   }
 
+  async function copyPrevious() {
+    if (busy || loading) return;
+
+    setBusy(true);
+    setActionError("");
+    setNotice("");
+
+    try {
+      const copied = await copyPreviousBudgets(month);
+
+      if (copied > 0) {
+        setNotice(`${copied}개 카테고리의 예산을 복사했어요.`);
+        onChanged();
+      } else {
+        setNotice("전월 예산이 없거나 이미 모든 예산이 설정되어 있습니다.");
+      }
+    } catch (e) {
+      setActionError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return {
     month,
     items,
@@ -119,8 +144,10 @@ export default function useBudgets(version: number, onChanged: () => void) {
     loading,
     busy,
     error,
+    notice,
     selectMonth,
     save,
     retry: onChanged,
+    copyPrevious,
   };
 }

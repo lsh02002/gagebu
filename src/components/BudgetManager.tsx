@@ -64,7 +64,22 @@ export default memo(function BudgetManager({
         >
           이번 달
         </button>
+
+        <button
+          className="secondary"
+          disabled={disabled || budget.month <= "1900-01"}
+          onClick={() => void budget.copyPrevious()}
+          title="기존 예산을 유지하고 미설정 예산만 복사합니다."
+        >
+          전월 예산 복사
+        </button>
       </div>
+
+      {budget.notice && (
+        <p className="notice" role="status">
+          {budget.notice}
+        </p>
+      )}
 
       {budget.error && !editor && (
         <div className="error" role="alert">

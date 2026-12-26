@@ -168,3 +168,9 @@ export function saveBudget(
     amount,
   });
 }
+
+export function copyPreviousBudgets(month: string) {
+  return invoke<number>("copy_previous_budgets", {
+    month,
+  });
+}

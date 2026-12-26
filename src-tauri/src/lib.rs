@@ -31,6 +31,7 @@ pub fn run() {
             commands::apply_fixed_expense,
             commands::get_budgets,
             commands::save_budget,
+            commands::copy_previous_budgets,
             backup::backup_sql,
             backup::restore_sql
         ])

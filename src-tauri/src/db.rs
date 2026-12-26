@@ -701,7 +701,41 @@ pub fn save_budget(
     Ok(())
 }
 
+pub fn copy_previous_budgets(
+    conn: &Connection,
+    month: &str,
+) -> DbResult<usize> {
+    if month.len() != 7
+        || !valid_date(&format!("{month}-01"))
+        || month <= "1900-01"
+    {
+        return Err("복사할 수 없는 월입니다.".into());
+    }
 
+    let date = NaiveDate::parse_from_str(
+        &format!("{month}-01"),
+        "%Y-%m-%d",
+    ).map_err(|e| e.to_string())?;
+
+    let previous_month = date
+        .checked_sub_months(chrono::Months::new(1))
+        .ok_or("전월을 계산할 수 없습니다.")?
+        .format("%Y-%m")
+        .to_string();
+
+    let copied = conn.execute(
+        "INSERT INTO budgets(month, category_id, amount)
+         SELECT ?1, b.category_id, b.amount
+         FROM budgets b
+         JOIN categories c ON c.id = b.category_id
+         WHERE b.month = ?2
+           AND c.kind = 'EXPENSE'
+         ON CONFLICT(month, category_id) DO NOTHING",
+        params![month, previous_month],
+    ).map_err(db_error)?;
+
+    Ok(copied)
+}
 
 #[cfg(test)]
 mod tests {
