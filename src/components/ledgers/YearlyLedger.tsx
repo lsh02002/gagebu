@@ -1,5 +1,5 @@
-import type { Transaction } from "../../types/types";
-import { summarize, formatMoney } from "../../utils/utils";
+import type { Transaction } from "../types/types";
+import { summarize, formatMoney } from "../utils/utils";
 import { memo, useMemo, useState } from "react";
 
 interface Props {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { getBudgets, saveBudget, copyPreviousBudgets } from "../lib/ledger";
+import { getBudgets, saveBudget, copyPreviousBudgets } from "../libs/ledger";
 import { localDate } from "../utils/utils";
 import type { BudgetItem } from "../types/types";
 

@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import type { LedgerView } from "../../types/types";
+import type { LedgerView } from "../types/types";
 
 interface Props {
   view: LedgerView;

@@ -1,5 +1,5 @@
-import type { Transaction, TransactionKind } from "../../types/types";
-import { formatMoney } from "../../utils/utils";
+import type { Transaction, TransactionKind } from "../types/types";
+import { formatMoney } from "../utils/utils";
 
 type Filter = "ALL" | TransactionKind;
 

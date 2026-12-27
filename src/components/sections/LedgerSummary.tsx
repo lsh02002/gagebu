@@ -1,6 +1,6 @@
 import { memo } from "react";
-import { formatMoney } from "../../utils/utils";
-import type { LedgerView } from "../../types/types";
+import { formatMoney } from "../utils/utils";
+import type { LedgerView } from "../types/types";
 
 interface Props {
   totals: {

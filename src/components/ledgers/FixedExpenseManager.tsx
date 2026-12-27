@@ -1,10 +1,10 @@
 import { memo, useState } from "react";
-import useFixedExpenses from "../../hooks/useFixedExpenses";
+import useFixedExpenses from "../hooks/useFixedExpenses";
 import FixedExpenseForm from "../dialogs/FixedExpenseForm";
 
-import { formatMoney, localDate } from "../../utils/utils";
+import { formatMoney, localDate } from "../utils/utils";
 
-import type { Category, FixedExpense } from "../../types/types";
+import type { Category, FixedExpense } from "../types/types";
 
 interface Props {
   categories: Category[];

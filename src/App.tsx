@@ -6,8 +6,8 @@ import Sidebar from "./components/sections/Sidebar";
 import LedgerSummary from "./components/sections/LedgerSummary";
 import LedgerHeader from "./components/sections/LedgerHeader";
 
-import { useLedger } from "./hooks/useLedger";
-import { native } from "./lib/ledger";
+import { useLedger } from "./components/hooks/useLedger";
+import { native } from "./components/libs/ledger";
 import LedgerFeedback from "./components/sections/LedgerFeedback";
 import CalendarLedger from "./components/ledgers/CalendarLedger";
 import StatisticsLedger from "./components/ledgers/StatisticsLedger";

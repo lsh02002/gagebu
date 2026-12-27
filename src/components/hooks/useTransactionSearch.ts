@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { searchTransactions } from "../lib/ledger";
+import { searchTransactions } from "../libs/ledger";
 import type { SearchFilters, SearchQuery, SearchResult } from "../types/types";
 
 const PAGE_SIZE = 100;

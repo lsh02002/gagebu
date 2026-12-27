@@ -5,7 +5,7 @@ import {
   getFixedExpenses,
   saveFixedExpense,
   applyFixedExpense,
-} from "../lib/ledger";
+} from "../libs/ledger";
 
 import type { FixedExpense, FixedExpenseInput } from "../types/types";
 

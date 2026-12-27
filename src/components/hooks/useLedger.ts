@@ -14,9 +14,9 @@ import {
   createCategory,
   renameCategory,
   deleteCategory,
-} from "../lib/ledger";
+} from "../libs/ledger";
 import type { LedgerView } from "../types/types";
-import { backupSql, restoreSql } from "../lib/ledger";
+import { backupSql, restoreSql } from "../libs/ledger";
 
 type Filter = "ALL" | TransactionKind;
 

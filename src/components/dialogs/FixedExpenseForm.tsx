@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Category, FixedExpense, FixedExpenseInput } from "../../types/types";
+import type { Category, FixedExpense, FixedExpenseInput } from "../types/types";
 
 interface Props {
   month: string;
