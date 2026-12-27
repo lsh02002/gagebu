@@ -1,21 +1,21 @@
-import TransactionForm from "./components/TransactionForm";
-import YearlyLedger from "./components/YearlyLedger";
-import MonthlyLedger from "./components/MonthlyLedger";
-import DailyLedger from "./components/DailyLedger";
-import Sidebar from "./components/Sidebar";
-import LedgerSummary from "./components/LedgerSummary";
-import LedgerHeader from "./components/LedgerHeader";
+import TransactionForm from "./components/dialogs/TransactionForm";
+import YearlyLedger from "./components/ledgers/YearlyLedger";
+import MonthlyLedger from "./components/ledgers/MonthlyLedger";
+import DailyLedger from "./components/ledgers/DailyLedger";
+import Sidebar from "./components/sections/Sidebar";
+import LedgerSummary from "./components/sections/LedgerSummary";
+import LedgerHeader from "./components/sections/LedgerHeader";
 
 import { useLedger } from "./hooks/useLedger";
 import { native } from "./lib/ledger";
-import LedgerFeedback from "./components/LedgerFeedback";
-import CalendarLedger from "./components/CalendarLedger";
-import StatisticsLedger from "./components/StatisticsLedger";
-import BackupControls from "./components/BackupControls";
-import CategoryManager from "./components/CategoryManager";
-import TransactionSearch from "./components/TransactionSearch";
-import FixedExpenseManager from "./components/FixedExpenseManager";
-import BudgetManager from "./components/BudgetManager";
+import LedgerFeedback from "./components/sections/LedgerFeedback";
+import CalendarLedger from "./components/ledgers/CalendarLedger";
+import StatisticsLedger from "./components/ledgers/StatisticsLedger";
+import BackupControls from "./components/sections/BackupControls";
+import CategoryManager from "./components/ledgers/CategoryManager";
+import TransactionSearchManager from "./components/ledgers/TransactionSearchManager";
+import FixedExpenseManager from "./components/ledgers/FixedExpenseManager";
+import BudgetManager from "./components/ledgers/BudgetManager";
 
 export default function App() {
   const ledger = useLedger();
@@ -143,7 +143,7 @@ export default function App() {
             ) : null
           ) : ledger.view === "search" ? (
             native ? (
-              <TransactionSearch
+              <TransactionSearchManager
                 version={ledger.searchVersion}
                 categories={ledger.data?.categories ?? []}
                 locked={ledger.locked}
@@ -174,7 +174,7 @@ export default function App() {
               <BudgetManager
                 version={ledger.version}
                 locked={ledger.locked}
-                onChanged={ledger.refreshLedger}                
+                onChanged={ledger.refreshLedger}
               />
             ) : (
               <div className="empty">

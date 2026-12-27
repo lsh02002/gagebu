@@ -1,7 +1,7 @@
-import type { Transaction } from "../types/types";
-import { localDate, summarize, formatMoney } from "../utils/utils";
+import type { Transaction } from "../../types/types";
+import { localDate, summarize, formatMoney } from "../../utils/utils";
 import { memo, useState, useMemo } from "react";
-import CalendarDayModal from "./CalendarDayModal";
+import CalendarDayModal from "../dialogs/CalendarDayForm";
 
 interface Props {
   month: string;

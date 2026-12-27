@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import type { Transaction } from "../types/types";
-import { formatMoney, summarize, monthTitle } from "../utils/utils";
+import type { Transaction } from "../../types/types";
+import { formatMoney, summarize, monthTitle } from "../../utils/utils";
 
-import LedgerSummary from "./LedgerSummary";
+import LedgerSummary from "../sections/LedgerSummary";
 
 interface Props {
   date: string;
@@ -11,7 +11,7 @@ interface Props {
   onOpenDay: () => void;
 }
 
-export default function CalendarDayModal({
+export default function CalendarDayForm({
   date,
   transactions,
   onClose,

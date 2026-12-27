@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-
 import { localDate, monthTitle, shiftMonth, summarize } from "../utils/utils";
-
 import type {
   MonthData,
   Transaction,
   TransactionInput,
   TransactionKind,
 } from "../types/types";
-
 import {
   deleteTransaction,
   getMonth,
@@ -18,9 +15,7 @@ import {
   renameCategory,
   deleteCategory,
 } from "../lib/ledger";
-
 import type { LedgerView } from "../types/types";
-
 import { backupSql, restoreSql } from "../lib/ledger";
 
 type Filter = "ALL" | TransactionKind;

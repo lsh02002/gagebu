@@ -1,46 +1,32 @@
-import type { Transaction } from "../types/types";
-import { summarize, formatMoney } from "../utils/utils";
-import { memo, useMemo, useState } from "react";
+import type { Transaction } from "../../types/types";
+import { summarize, formatMoney } from "../../utils/utils";
+import { memo, useState } from "react";
 
 interface Props {
-  year: string;
+  month: string;
   transactions: Transaction[];
-  onOpenMonth: (month: string) => void;
+  onOpenDay: (date: string) => void;
 }
 
-function YearlyLedger({ year, transactions, onOpenMonth }: Props) {
+function MonthlyLedger({ month, transactions, onOpenDay }: Props) {
+  const [year, monthNumber] = month.split("-").map(Number);
   const [showAll, setShowAll] = useState(false);
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
 
-  const groupedTransactions = useMemo(() => {
-    const map = new Map<string, Transaction[]>();
-
-    for (const transaction of transactions) {
-      const month = transaction.date.slice(0, 7);
-
-      const items = map.get(month) ?? [];
-
-      items.push(transaction);
-
-      map.set(month, items);
-    }
-
-    return map;
-  }, [transactions]);
-
-  const months = Array.from({ length: 12 }, (_, i) => i + 1).filter(
-    (monthNumber) => {
+  const days = Array.from({ length: daysInMonth }, (_, i) => i + 1).filter(
+    (day) => {
       if (showAll) return true;
 
-      const month = `${year}-${String(monthNumber).padStart(2, "0")}`;
+      const date = `${month}-${String(day).padStart(2, "0")}`;
 
-      return transactions.some((t) => t.date.startsWith(month + "-"));
+      return transactions.some((t) => t.date === date);
     },
   );
 
   return (
     <section className="yearly-ledger">
       <div className="ledger-list-controls">
-        <span className="muted">{months.length}개월 표시</span>
+        <span className="muted">{days.length}일 표시</span>
 
         <div className="filter-group">
           <button
@@ -48,7 +34,7 @@ function YearlyLedger({ year, transactions, onOpenMonth }: Props) {
             aria-pressed={!showAll}
             onClick={() => setShowAll(false)}
           >
-            거래 있는 달
+            거래 있는 날
           </button>
 
           <button
@@ -56,23 +42,31 @@ function YearlyLedger({ year, transactions, onOpenMonth }: Props) {
             aria-pressed={showAll}
             onClick={() => setShowAll(true)}
           >
-            모든 달
+            모든 날
           </button>
         </div>
       </div>
 
-      {months.length === 0 && (
-        <div className="empty">아직 올해 거래 내역이 없습니다.</div>
+      {days.length === 0 && (
+        <div className="empty">아직 이번 달 거래 내역이 없습니다.</div>
       )}
-      {months.map((monthNumber) => {
-        const month = `${year}-${String(monthNumber).padStart(2, "0")}`;
-        const items = groupedTransactions.get(month) ?? [];
+      {days.map((day) => {
+        const date = `${month}-${String(day).padStart(2, "0")}`;
+        const items = transactions.filter((t) => t.date === date);
         const totals = summarize(items);
+        const weekday = new Date(year, monthNumber - 1, day).toLocaleDateString(
+          "ko-KR",
+          {
+            weekday: "short",
+          },
+        );
 
         return (
-          <details className="yearly-card" key={month}>
+          <details className="yearly-card" key={date}>
             <summary className="yearly-row">
-              <strong>{monthNumber}월</strong>
+              <strong>
+                {day}일 ({weekday})
+              </strong>
 
               <span className="income">{formatMoney(totals.income)}</span>
 
@@ -89,7 +83,7 @@ function YearlyLedger({ year, transactions, onOpenMonth }: Props) {
               ) : (
                 items.map((item) => (
                   <div className="yearly-transaction" key={item.id}>
-                    <span>{item.date.slice(5)}</span>
+                    <span>{item.kind === "INCOME" ? "수입" : "지출"}</span>
 
                     <span>{item.categoryName}</span>
 
@@ -105,8 +99,8 @@ function YearlyLedger({ year, transactions, onOpenMonth }: Props) {
                 ))
               )}
 
-              <button className="secondary" onClick={() => onOpenMonth(month)}>
-                월별 가계부 열기
+              <button className="secondary" onClick={() => onOpenDay(date)}>
+                일일 가계부 열기
               </button>
             </div>
           </details>
@@ -115,4 +109,4 @@ function YearlyLedger({ year, transactions, onOpenMonth }: Props) {
     </section>
   );
 }
-export default memo(YearlyLedger);
+export default memo(MonthlyLedger);
